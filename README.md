@@ -211,7 +211,6 @@ MindCanvas is licensed under the **MIT License**.
 
 Copyright © 2026 cnpetershen
 
-> Third‑party dependencies (KaTeX, brand logo assets) follow their respective independent licenses.
 > See the [`LICENSE`](./LICENSE) file for full license text.
 
 
