@@ -1,14 +1,12 @@
-<div align="center"
 
-# MindCanvas
-
-### 一个离线优先、由 AI 增强的可视化知识工作台
+# **MindCanvas**  
+### **一个离线优先、由 AI 增强的可视化知识工作台**
 
 将思维导图、结构化知识探索与 AI 知识辅助融为一体。
 
 [功能介绍](#-核心功能) · [快速开始](#-快速开始) · [Knowledge Copilot](#-knowledge-copilot) · [技术架构](#-技术架构)
 
-</div>
+
 
 ---
 
@@ -211,13 +209,9 @@ python -X utf8 tests/copilot_real_api.py
 ## License
 MindCanvas is licensed under the **MIT License**.
 
-Copyright © 2026 Your‑Name
+Copyright © 2026 cnpetershen
 
 > Third‑party dependencies (KaTeX, brand logo assets) follow their respective independent licenses.
 > See the [`LICENSE`](./LICENSE) file for full license text.
 
 
-```
-
-**发布前提醒：** 这份 README 已经可以作为 GitHub 首页文案使用，但项目截图、许可证和第三方 Logo 许可仍需在正式公开前补齐或确认。
-```
