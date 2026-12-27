@@ -2,7 +2,7 @@
 
 一个**零构建、单文件、完全离线可用**的思维导图 / 知识阅读工作台，默认内置原创技术样例「可观测性工程实践：指标、日志、链路与 SLO」：9 个章节、40 个节点、40 段备注（合计 9,542 字符）、5 条关联线与 12 个带标签节点，备注包含 Markdown 标题/表格/列表/引用/代码块、KaTeX 公式与安全的 SVG 图示，支持多选与批量编辑，并提供 6 种布局：向右逻辑图、双向思维导图、组织结构图、逻辑树、鱼骨图与时间轴。
 
-- 运行时只有一个 `mindcanvas.html`（约 1.0 MB，内联应用代码 + 内联 KaTeX 0.16.11 + 内嵌文档 JSON），双击即可在浏览器中打开，**不依赖网络、CDN、npm 或后端**。
+- 运行时只有一个 `mindcanvas.html`（约 2.9 MB，内联应用代码 + 内联 KaTeX 0.16.11 + 内联 PDF.js 3.11.174 / Mammoth.js 1.13.1 + 内嵌文档 JSON），双击即可在浏览器中打开，**不依赖网络、CDN、npm 或后端**。
 - 保留并扩展了原生 JS + SVG + JSON 技术栈；分片数据、构建脚本、测试与文档都在外围目录，不引入前端框架或打包器。
 - 既有 `window.MindCanvas` API 与 `postMessage` 协议完全兼容，并扩展至 v2.0；新增多选集合与底部浮动批量工具栏，批量操作按单个历史事务撤销/重做；新增布局选择器与 `getLayout()` / `setLayout()` 接口。
 
@@ -42,9 +42,13 @@ python -X utf8 tools/build.py --check
 # 3) 重新内联 vendor/katex 到 HTML（仅升级 KaTeX 时需要）
 python -X utf8 tools/build_katex.py
 python -X utf8 tools/build_katex.py --check
+
+# 4) 重新内联 vendor/pdfjs 与 vendor/mammoth 到应用脚本（仅升级 PDF.js / Mammoth.js 时需要）
+python -X utf8 tools/build_import_vendor.py
+python -X utf8 tools/build_import_vendor.py --check
 ```
 
-> 只修改 `mindcanvas.html` 的应用代码（`<script>` 主体、CSS、HTML 结构）不会破坏数据；但若改动的是默认 JSON（`tech-mindmap.mindmap.json`），务必重跑 `tools/build.py` 把结果注入 HTML。
+> 只修改 `mindcanvas.html` 的应用代码（`<script>` 主体、CSS、HTML 结构）不会破坏数据；但若改动的是默认 JSON（`tech-mindmap.mindmap.json`），务必重跑 `tools/build.py` 把结果注入 HTML。文档导入依赖来源与许可证记录在 `vendor/SOURCES.md`；PDF.js / Mammoth.js 升级后需重跑 `tools/build_import_vendor.py` 并保持恰好 3 个真实 `<script>`。
 
 ---
 
@@ -130,7 +134,11 @@ python -X utf8 tools/build_katex.py --check
 
 ### 2.7 导入与互操作
 
-- 单文件：`.mindmap.json`（JSON）、`.opml/.xml`、Markdown 大纲（`- ` / `* ` / 数字列表 / `#` 标题的缩进或层级结构）。
+- 单文件：`.mindmap.json`（JSON）、`.opml/.xml`、Markdown 大纲（`- ` / `* ` / 数字列表 / `#` 标题的缩进或层级结构）、TXT 缩进大纲。
+- **PDF / DOCX 文档导入（本地解析 + 预览确认）**：选择或拖入 `.pdf` / `.docx` 后，由内联的本地 PDF.js 3.11.174 / Mammoth.js 1.13.1 在浏览器内解析（不上传、不依赖网络），先打开 `#importModal` 预览节点层级、备注摘要、统计与警告；只有点击「确认导入」才调用现有 `loadDoc()` 写入知识库。确认前当前文档、撤销栈与 dirty 状态均不变；取消、关闭、`Esc`、解析中取消或解析失败都不会覆盖当前知识库。
+  - **PDF**：逐页提取文本，结合显式标题（如 `第 N 章/节`、`1.1`、`Chapter/Section`、附录）与字号/粗体候选识别标题层级；识别到标题时默认按章节生成树节点、正文写入对应节点备注，也可在预览中切换「按页面生成」（每个有文本的页面生成 `第 N 页` 节点）。未识别到标题时自动回退按页面生成。扫描版/纯图片 PDF 不支持 OCR 并明确提示；加密 PDF、损坏或空 PDF 有明确错误提示。
+  - **DOCX**：按标题层级重建树节点（Title / Subtitle / 标题 1–6 等），普通段落与表格行写入当前标题节点备注，无序/有序列表转为子节点并递归嵌套列表；保留中文与 `<>&"'` 等特殊字符。旧版 `.doc` 不支持，提示先转换为 `.docx`；损坏、加密/空 DOCX 有明确错误提示；图片与嵌入非文本内容不导入。
+  - **限制与保护**：单文件不超过 30 MB；PDF 最多解析前 200 页；节点上限 300；单节点备注上限 16,000 字符；备注总量上限 280,000 字符；预览最多渲染 200 行。超限时给出明确警告并按规则截断或把超出部分合并到当前节点备注。导入超过 25 个节点或 4,000 字符备注的大文档后自动应用智能视图折叠备注/分支，避免页面卡顿。
 - 多文件 / 文件夹导入：`#dirInput`（`webkitdirectory`）、`showDirectoryPicker` 或拖入文件夹；按 `index.mindmap.json` 等入口或首文件为根，解析 `$ref` / `$refDir` 合并，导入后保留 `dirEntry`，保存时可回写分片文件夹（Chromium File System Access API）。
 - 拖拽文件/文件夹到画布打开；外部文件被修改时自动重载（File System Access 句柄可用时）。
 - `?src=doc.json`：当 HTML 内没有内嵌文档时从 URL 加载 JSON；失败时提示 `无法加载 …` 并回退内置示例。
@@ -143,7 +151,7 @@ python -X utf8 tools/build_katex.py --check
 - 1000px 平板：紧凑工具栏；大纲 300px 左侧停靠（无遮罩）；阅读面板右侧停靠；工具栏居中于剩余画布。
 - 语义：工具栏 `role="toolbar"`、面板/对话 `role="dialog"` + `aria-modal` / `aria-hidden`、布局选择器 `role="menu"` + 条目 `role="menuitemradio"`/`aria-checked`、工具栏布局按钮 `aria-haspopup`/`aria-expanded`、大纲 `role="tree"`/`treeitem`、`aria-label`、`aria-live` 提示、`Esc` 逐级关闭最上层浮层（对话框 → 移动对话框 → 帮助 → 编辑窗 → 弹出菜单 → 布局选择器 → 颜色面板 → Copilot 面板 → 搜索 → 大纲 → 连线 → 多选选择）。
 
-### 2.9 Knowledge Copilot（第一阶段 + 第二阶段 + M3.1：只读对话、知识上下文与人工审核的新增节点提案）
+### 2.9 Knowledge Copilot（第一阶段 + 第二阶段 + M3.1 + M3.2：只读对话、知识上下文、人工审核的新增节点与更新节点提案）
 
 **第一阶段：基础对话与浏览器直连**
 
@@ -175,6 +183,15 @@ python -X utf8 tools/build_katex.py --check
 - **目标变化保护**：批次生成时快照本轮 `ctx.validIds` 的目标信息（标题、备注、标签、父节点、直接子节点/同级列表 ID 顺序）与文档代次 `docEpoch`。审核或确认期间实时校验（不依赖仅记录备注长度的文档签名，同长度备注改写同样即时生效）：`child` 目标自身（标题/备注/标签/父节点/直接子节点列表）、`sibling` 目标自身（标题/备注/标签/父节点）或其父节点的子节点顺序发生变化，目标被删除，或文档重新加载/替换（`docEpoch` 变化）时，均给出具体原因并将批次锁存为失效（`stale`），阻止继续写入；锁存不会因撤销编辑或撤销删除而恢复。仅被拒绝项的目标变化只标记该项失效，不锁存整批；此时审核/确认视图立即重绘受影响卡片（显示「已失效」与具体原因并禁用输入/操作），其余已接受项仍可确认写入。执行前再次统一校验，任一已接受项失效、空标题或目标非法时整批不写入。
 - **写入与撤销**：最终确认后以同步顺序逐项复用现有节点创建逻辑（`addChild` / `addSibling`，传入标题、备注、标签并允许在聚焦视图中写入），每项通过 `changed()` 独立进入撤销/重做历史，可逐项撤销与重做；仅追加新节点，绝不改写现有节点文本、备注、标签、自定义字段或关联线。同一目标的多个提案按提案顺序执行：`child` 依次追加到目标子节点末尾；`sibling` 以目标节点锚定，`before` 组与 `after` 组各自保持提案顺序并包围目标。无备注/标签的新叶节点序列化时仅含 `id` 与 `text`。写入成功后返回只读聊天、退出提案模式、选中并居中最后创建的节点、Toast 提示「已写入 N 项新增节点变更」，并在消息区追加一条 `.cp-notice` 系统提示（不写入聊天历史，不追加伪造的消息行）。
 - **范围边界**：M3.1 仅支持新增子节点与同级节点；仍不提供编辑、删除、移动、重排、合并节点或直接修改备注/标签/关联线的操作，也不提供批量写操作。提案请求与写入同样遵守 API Key 安全约束（Key 不进入导图、导出、日志、上下文、提案负载或 DOM 回显）；默认只读聊天、上下文引擎、`MindCanvas` 公开 API、布局与导出格式保持不变。
+
+**M3.2：人工审核的更新节点提案（仅更新现有节点 `title` / `note` / `tags`）**
+
+- **入口与模式**：输入区底部右侧新增 `#cpUpdateProposalBtn`（默认「✎ 更新节点提案」），与保留的 `#cpProposalBtn` 并列。点击后进入更新节点提案模式：按钮变为「退出更新模式」，底部提示改为「更新提案模式 · 确认后才写入」，输入框占位改为「描述想更新的节点或内容…（Enter 发送更新提案请求）」，空状态说明与 Toast（「已进入更新节点提案模式：最终确认前不会修改知识库」）同步切换；退出或放弃批次后恢复默认只读文案。与新增节点提案模式互斥（进入任一模式会退出另一模式）；存在未完成批次时，对应模式的按钮显示「继续审核提案（N）」并重新打开审核视图，另一模式按钮禁用；关闭面板再重开同样保留批次与审核/确认视图。默认只读聊天、M3.1 新增节点提案流程与文案保持不变。
+- **更新提案协议与解析**：更新请求使用独立的更新 system 提示与当轮只读知识上下文，不混入普通聊天历史；更新提案轮次标记为提案轮次，不进入后续普通只读请求历史。模型需返回 JSON `{"proposals":[{"op":"update_node","targetId":"...","fields":["title"|"note"|"tags"],"original":{...},"suggested":{...},"reason":"..."}]}`；允许 Markdown 代码围栏或首尾 `{}` 提取。顶层仅允许 `proposals`；每条仅允许 `op`、`targetId`、`fields`、`original`、`suggested`、`reason` 六个字段。`fields` 必须是非空、不重复且仅含 `title`/`note`/`tags` 的数组；`original` 与 `suggested` 必须是对象且键集合与 `fields` 完全一致；`original` 各字段类型必须为字符串（`tags` 为字符串数组）且与生成时快照逐字段一致（标题/备注规范化后比较），`targetId` 必须存在且位于当轮 `ctx.validIds` 中；`suggested` 的 `title` 必须为非空字符串，`note` 为字符串（空字符串表示清空备注），`tags` 为字符串数组（空数组表示清空标签），至少一个字段必须产生实际变化（全部未变化按 no-op 拦截）；`reason` 必须为非空单行文本（最多 300 字符）。规范化沿用标题 200 字符、备注按行去尾空白/统一换行/8000 字符、标签去 `#`/去重/单项 40 字符/最多 12 个；解析后的 `suggested` 值、`reason` 与拦截原始负载均经 `cpRedact` 脱敏且不改变快照 `original` 的比较。最多处理前 30 条原始提案，有效提案最多 10 条（超出者逐条拦截并标注「有效提案超过单次上限 10 条，已拦截。」，超过 30 条的部分计入摘要省略数）；空 `proposals` 仅显示摘要、不创建批次并保持更新模式。
+- **严格校验与拦截**：顶层额外字段会拦截整个响应且不生成审核卡片；缺少 `proposals`、非对象提案、单条未知字段、非法 `op`（仅 `update_node`）、缺失/空/不存在/不在当轮上下文内的 `targetId`、非法/缺失/重复/未知 `fields`、非对象或键集合不匹配/类型错误/与快照不一致的 `original`、非对象或键集合不匹配/类型错误/空标题/全部未变化的 `suggested`、缺失/非字符串/空 `reason` 均逐条拦截并给出具体原因。非法项以 `.cp-blocked-item` 列出，不提供输入框或操作按钮，且以纯文本 DOM 渲染（不执行 HTML/脚本）；拦截批次仍在审核视图显示空状态与禁用下一步。
+- **审核视图与人工确认**：审核卡片展示操作「更新节点」、目标节点与 ID、更新字段、生成时当前节点**完整内容快照**（标题、正文/备注、标签）、各更新字段的**修改前/修改后差异**（空值显示「（空）」/「（无）」）、修改理由，以及仅针对所列字段的可编辑控件；输入时差异与校验实时刷新。每项支持「接受提案」「拒绝提案」「恢复待审核」，清空已接受标题或把已接受项改回与快照完全一致（no-op）会显示错误并禁用下一步；无论是否接受，确认前绝不修改文档。点击「下一步：最终确认（N 项）」进入确认视图（标题「最终确认更新写入」），仅列出已接受且通过校验的项，显示目标节点/ID、更新字段、完整理由与完整修改前后差异，并明确整批**原子写入**；只有再次点击「确认写入（N 项）」才执行。已拒绝、待审核、被拦截与未通过校验项永不执行。审核/确认期间 `Esc` 逐级返回并保留批次，返回对话后焦点落在当前批次对应模式的「继续审核提案」按钮；取消批次显示 Toast「已放弃提案，知识库未修改」；设置浮层、关闭/重开面板的叠加与恢复行为与既有 Copilot 一致。
+- **目标变化保护与原子写入**：生成时快照本轮 `ctx.validIds` 的完整节点内容（标题、备注、标签、父级及子/同级列表 ID）与文档代次 `docEpoch`。更新提案仅校验 `docEpoch`、目标节点是否存在、目标标题/备注/标签是否变化（不依赖仅记录备注长度的文档签名，同长度备注改写也会使批次失效）；与新增提案不同，目标节点的父级/子节点/同级列表等**结构变化不会使更新提案失效**，写入时也不会改动结构。被拒绝项的目标变化只标记该项失效而不锁存整批；其余已接受项仍可确认。执行写入前再次统一校验全部已接受项（可编辑值、`original` 与快照、快照与当前文档）；任一已接受项失效或校验失败则整批不写入，不产生部分成功。写入复用现有节点更新、`changed()` 与历史机制：只修改所列字段，`note`/`tags` 为空时删除对应属性，其他字段（含自定义字段）、子节点、同级结构与关联线原样保留；整批通过一次 `changed()` 原子提交为**一条撤销/重做历史记录**，可一次撤销或整批重做；若写入/提交过程抛出错误则回滚全部已改动字段、不记录历史并显示错误 Toast。成功后返回只读聊天、退出更新模式、选中并居中最后更新的目标节点、标脏、Toast 提示「已写入 N 项节点更新变更」，并在消息区追加一条说明原子提交与单条历史的 `.cp-notice`（不写入聊天历史或伪造消息行）。
+- **范围边界**：M3.2 仅允许通过人工审核更新现有节点的 `title`、`note`、`tags`（可单字段或组合）；不提供更新模式下的新增/删除/移动/重排/合并节点，不修改节点 ID、父子层级、关联线、图标/颜色/链接/时间/自定义字段或未知字段，不支持绕过审核确认或批量直接写入。API Key 安全约束与 M3.1 相同（Key 不进入导图、导出、日志、上下文、提案负载、建议值/DOM 回显）。默认只读聊天、上下文引擎、M3.1 新增提案协议与写入行为、`MindCanvas` 公开 API、布局与导出格式保持不变。
 
 ---
 
@@ -215,17 +232,24 @@ tech-mindmap/
 ├─ assets/brands/SOURCES.md         # Copilot 服务商官方 Logo 来源记录（运行时已内联，无远程请求）
 ├─ tools/
 │  ├─ build.py                      # 规范化默认 JSON 并注入 HTML；--check 校验
-│  └─ build_katex.py                # 将 vendor/katex 内联进 HTML；--check 校验
+│  ├─ build_katex.py                # 将 vendor/katex 内联进 HTML；--check 校验
+│  └─ build_import_vendor.py        # 将 vendor/pdfjs 与 vendor/mammoth 内联进应用脚本；--check 校验
 ├─ vendor/katex/                    # KaTeX 0.16.11 本地资源（js/css/LICENSE/fonts）
+├─ vendor/pdfjs/                    # PDF.js 3.11.174 本地资源（pdf.min.js / pdf.worker.min.js / LICENSE）
+├─ vendor/mammoth/                  # Mammoth.js 1.13.1 本地资源（mammoth.browser.min.js / LICENSE）
+├─ vendor/SOURCES.md                # 文档导入依赖版本、许可证与离线 fake-worker 说明
 ├─ tests/
 │  ├─ validate_data.py              # 静态数据与打包校验（51 项）
 │  ├─ smoke.py                      # Playwright 浏览器冒烟（真实打开 HTML，20 项）
 │  ├─ multiselect.py                # Playwright 多选与批量编辑验收（107 项）
 │  ├─ layouts.py                    # Playwright 布局系统与导出验收（265 项）
+│  ├─ import_documents.py           # Playwright PDF/DOCX 导入预览/限制/异常/取消与既有格式回归验收（130 项）
 │  ├─ copilot.py                    # Knowledge Copilot 基础 UI/设置/Orb 状态/DeepSeek 规范化/官方 Logo/扩展服务商/自定义品牌/六卡空状态/SSE 验收（152 项）
 │  ├─ copilot_real_api.py           # 可选真实 DeepSeek API 浏览器直连验收（需 DEEPSEEK_API_KEY，8 项）
 │  ├─ copilot_context.py            # Knowledge Copilot 只读上下文/引用验收（112 项）
 │  ├─ copilot_write.py              # Knowledge Copilot M3.1 新增节点提案/人工审核/最终确认/撤销重做验收（139 项）
+│  ├─ copilot_update.py             # Knowledge Copilot M3.2 更新节点提案/人工审核/差异确认/原子写入/撤销重做验收（146 项）
+│  ├─ fixtures/import/              # 真实 PDF/DOCX 夹具（标题/列表/嵌套列表/长文档/异常文件等）
 │  └─ artifacts/                    # 各 Playwright 套件生成的截图与导出产物
 └─ README.md
 ```
@@ -406,7 +430,44 @@ python -X utf8 tests/copilot_write.py --headed  # 有头模式观察
 
 截图写入 `tests/artifacts/copilot-write-{review,confirm,review-dark,mobile}.png`。
 
-### 5.8 可选真实 DeepSeek API 验收（浏览器直连，非 mock）
+### 5.8 Knowledge Copilot 更新节点提案人工审核验收（M3.2，Playwright 浏览器）
+
+```powershell
+python -X utf8 tests/copilot_update.py           # 默认无头模式
+python -X utf8 tests/copilot_update.py --headed  # 有头模式观察
+```
+
+检查范围（146 项，离线打开真实 `mindcanvas.html`；更新提案回复与普通对话全部来自本地 mock OpenAI 兼容 SSE 服务，仅验证前端/流程/数据逻辑，不代表真实模型 API 端到端验收）：
+
+1. 入口、模式互斥与未配置行为：默认只读底部提示、新增/更新两个按钮、占位与空状态；点击更新按钮后的按钮/提示/占位/空状态/Toast；未配置时发送更新请求打开设置且不发请求、不改文档；取消设置保留更新模式；与新增节点提案模式互斥切换；退出更新模式恢复默认只读文案；
+2. 流式更新提案、审核交互与确认流程：门控 SSE 流式期间仅显示打字点、不暴露部分 JSON、不提前打开审核；完成后摘要气泡、用户更新轮次元数据、独立更新 system 提示与上下文（不含只读/新增提示或普通聊天历史）；审核卡片展示完整当前节点快照（标题/正文/标签）、按字段修改前/后差异、理由与仅所列字段输入框；编辑时差异实时刷新且不改文档；接受/拒绝/恢复待审核、空标题与 no-op（编辑回原内容）校验错误、确认视图仅列已接受项并展示目标 ID/字段/完整理由/完整差异与原子写入说明；确认前无写入；`Esc` 从确认回审核、再回聊天并聚焦更新批次的「继续审核提案」按钮、重开恢复；设置浮层叠加与关闭/重开面板恢复；取消审核/确认恢复只读且无写入；普通只读聊天排除更新提案轮次；空 `proposals` 仅显示摘要并保持更新模式；围栏 JSON 与前后缀 JSON 提取；
+3. 单字段/组合字段更新、清空与原子多更新：仅更新标题、为无备注叶节点新增多行备注、标签去 `#`/去重/截断规范化、标题+备注+标签组合更新并清空备注/标签（删除对应属性），均校验未列字段、自定义字段、子节点与关联线原样保留；多节点/多字段批次编辑后接受 3 项、拒绝 1 项、保留待审核 1 项，确认清单仅含 3 项且理由/差异完整，写入后只执行已接受项，待审核/已拒绝项不生效；写入后只读界面、`.cp-notice` 原子说明、Toast、选中最后目标、标脏且不伪造消息行；单项更新及整批原子更新均可一次撤销/重做并精确还原，结构编辑与更新批次互不混淆；
+4. 严格校验与拦截矩阵：混合响应仅保留合法项；逐条拦截非对象、未知顶层/单条字段、非法 `op`、缺失/空/不存在/上下文外目标、非法/缺失/重复/未知 `fields`、非对象/键集合不匹配/类型错误/值与快照不一致的 `original`、非对象/键集合不匹配/类型错误/空标题/无变化的 `suggested`、缺失/非字符串/空 `reason`；标题/备注/标签规范化与 300 字符理由截断；前 30 条原始/10 条有效上限与 5 条省略；顶层额外字段与缺失 `proposals` 拦截整批；被拦截原始负载与合法建议值/理由中的 Key 脱敏为 `[已隐藏]`；恶意 HTML 在审核、确认与写入后均为字面文本且无活动 DOM/脚本；拦截项无可审核输入或按钮；
+5. 错误、停止与密钥安全：非法 JSON、数组/null、损坏 JSON、HTTP 401（Key 回显脱敏）、非 SSE、SSE 错误（Key 脱敏）、缺少 `[DONE]`、空响应均显示「提案生成失败」错误气泡与具体原因、Orb `error`、不创建批次、不改文档且保持更新模式；慢速流式更新点击停止后标记「已停止生成」、Orb 回 `idle`、不创建批次；API Key 仅存在于 `sessionStorage['mindcanvas.copilot.key']`，不出现在导图数据、导出（SVG/HTML/Markdown/全文 Markdown/OPML）、`localStorage`、DOM 或控制台；
+6. 目标变化保护、原子阻止与回滚：确认页目标标题修改实时锁存失效并禁用写入、返回审核显示失效卡片、撤销目标修改仍保持锁存；同长度目标备注改写通过快照比较使更新批次失效（即使文档签名不变）；目标标签修改锁存失效；目标被删除后锁存且撤销删除仍锁存；文档重载/替换使全部项失效并保持视图可恢复；子节点/同级列表结构变化**不会**使更新提案失效且写入保留新结构，撤销更新批次不撤销结构编辑；被拒绝项目标变化仅该项失效、不锁存整批，确认写入只执行未受影响的已接受项；两项已接受更新中一项目标变化时确认页锁存整批并禁止写入，强制点击也不得部分更新；模拟提交失败时回滚全部字段、不显示写入提示/不记录历史，恢复后可正常确认并单步撤销/重做；
+7. 键盘焦点、深浅主题、桌面与移动端：聚焦更新按钮按 Enter/Space 进入或退出更新模式；审核中接受后焦点移至下一待审核项「接受提案」、拒绝最后待审核项聚焦可用下一步、恢复待审核聚焦本卡接受、空标题接受聚焦该卡标题输入框；深色主题下更新审核卡片/当前快照/差异/输入框与确认视图均使用深色变量、面板与底部按钮位于桌面视口且无横向溢出；切回浅色取消确认不改文档；390×844 触屏下只读聊天双按钮与底部提示、更新审核卡片/快照/差异/输入框/按钮、确认列表/差异与写入后状态均位于视口/面板内且无横向溢出，移动端点击接受/下一步/确认写入完整执行两项更新并显示提示，Key 不泄漏；全程无未捕获页面错误、控制台无 Key、除预期 mock HTTP 失败外无控制台错误。
+
+### 5.9 文档导入验收（PDF / DOCX + 既有格式回归，Playwright 浏览器）
+
+```powershell
+python -X utf8 tests/import_documents.py           # 默认无头模式
+python -X utf8 tests/import_documents.py --headed  # 有头模式观察
+```
+
+检查范围（130 项，离线打开真实 `mindcanvas.html`，使用 `tests/fixtures/import/` 中真实 PDF/DOCX 文件而非 Mock）：
+
+1. 离线加载与基线：PDF.js + fake worker、Mammoth.js 在 `file://` 下可用，KaTeX 0.16.11 与恰好 3 个真实 `<script>` 保持不变，文件选择器接受 `.pdf/.docx/.doc`，导入对话框具备 `role=dialog` / `aria-modal` 且初始隐藏；
+2. 真实 PDF 导入：章节模式（标题层级、中文、`<tag> & "双引号" '单引号' → αβγ ① ② ± § € 100%` 等特殊字符、段落与项目符号分行）、页面模式（每个有文本页面生成 `第 N 页` 节点、标题与正文不粘连）、无标题 PDF 自动回退页面模式、确认前文档不变、确认后标题/树/备注/干净状态正确；
+3. 真实 DOCX 导入：H1/H2/H3 标题层级、普通段落写入当前标题备注、无序/有序列表转为子节点、真实多级编号嵌套列表（3 级递归）、表格行、中文与 `<>&"'` 特殊字符、HTML 实体解码、确认前预览缩进；
+4. 长文档限制：205 页 PDF 截断为前 200 页并提示、320 标题 PDF 节点上限 300 并把超出标题/正文合并到当前节点备注、330 章节 DOCX 节点上限 300并把超出标题合并到当前标题备注、超长备注 DOCX 单节点 16,000 字符截断与总备注 280,000 字符预算截断、预览最多渲染 200 行并提示完整节点数、大文档导入后应用智能视图折叠备注/分支；
+5. 取消导入：预览中点击取消、按 `Esc`、解析进行中取消（真实 PDF 字节 + 同步触发取消）均显示「已取消导入，当前知识库未修改」，不会延迟弹出预览或修改文档；
+6. 异常文件：加密 PDF、无文本扫描版 PDF、损坏 PDF、空 PDF、损坏 DOCX、空 DOCX、旧版 `.doc`、超过 30 MB 的超大文件均有明确错误提示，确认导入对话框关闭且当前知识库保持不变；
+7. 既有格式回归：JSON（含自定义字段与布局）、OPML、XML、Markdown 大纲、TXT 缩进大纲仍通过 `file.text()` 导入，不打开 PDF/DOCX 预览弹窗且保持干净状态；
+8. 移动端与深色主题：390×844 深色主题下预览卡片、关闭/模式选择/取消/确认按钮全部位于视口内且无横向溢出，卡片为深色表面、文字可读，取消不修改知识库；桌面与移动端全程无未捕获页面错误。
+
+截图写入 `tests/artifacts/import-preview-desktop.png` 与 `tests/artifacts/import-preview-mobile-dark.png`。
+
+### 5.10 可选真实 DeepSeek API 验收（浏览器直连，非 mock）
 
 仅在提供真实密钥时手动执行；密钥只从进程环境变量读取，不写入脚本、仓库、截图或本报告：
 
@@ -418,27 +479,32 @@ python -X utf8 tests/copilot_real_api.py --headed   # 有头模式观察
 
 未设置 `DEEPSEEK_API_KEY` 时退出码为 2 且不发起网络请求。测试在全新浏览器上下文写入旧配置 `https://www.deepseek.com` + `deepseek-v4.1-flash` 与仅会话的 Key，重新加载后验证自动迁移为 `https://api.deepseek.com` + `deepseek-flash`；随后从 `file://` 打开真实 `mindcanvas.html`，向官方 Chat Completions 发出真实 POST，检查 HTTP 200、`text/event-stream`、请求的 model/stream 与请求体不含 Key、渲染非空且非错误的回答、Orb 回落 `idle`、Key 不在 DOM/导出/localStorage/控制台且无未捕获页面错误（8 项）。输出只含脱敏摘要与状态，不打印密钥或模型回答正文。
 
-### 5.9 已实测结果（2026-12-26，本机 Windows + Chrome）
+### 5.11 已实测结果（2026-12-27，本机 Windows + Chrome）
 
 ```text
-python -X utf8 tools/build.py --check        -> merged JSON OK (28,267 bytes); embedded JSON OK (28,266 bytes)
-python -X utf8 tools/build_katex.py --check  -> KaTeX bundle OK (643,001 chars inlined)
-python -X utf8 tests/validate_data.py        -> 51/51 checks passed; ALL DATA CHECKS PASSED
-python -X utf8 tests/smoke.py                -> SMOKE RESULT: 20 passed, 0 failed
-python -X utf8 tests/multiselect.py          -> MULTISELECT RESULT: 107 passed, 0 failed
-python -X utf8 tests/layouts.py              -> LAYOUTS RESULT: 265 passed, 0 failed
-python -X utf8 tests/copilot.py              -> COPILOT RESULT: 152 passed, 0 failed
-python -X utf8 tests/copilot_context.py      -> COPILOT CONTEXT RESULT: 112 passed, 0 failed
-python -X utf8 tests/copilot_write.py        -> COPILOT WRITE RESULT: 139 passed, 0 failed
-python -X utf8 tests/copilot_real_api.py     -> 未运行（本轮未提供 DEEPSEEK_API_KEY；不代表真实外部 API 端到端验收）
-应用内联脚本 node --check                     -> OK（rc=0）；validate_data.py 确认恰好 3 个真实 <script>
+python -X utf8 tools/build.py --check                 -> merged JSON OK (28,267 bytes); embedded JSON OK (28,266 bytes)
+python -X utf8 tools/build_katex.py --check           -> KaTeX bundle OK (643,001 chars inlined)
+python -X utf8 tools/build_import_vendor.py --check   -> Import vendor bundle OK (1,915,822 chars inlined)
+python -X utf8 tests/validate_data.py                 -> 51/51 checks passed; ALL DATA CHECKS PASSED
+python -X utf8 tests/smoke.py                         -> SMOKE RESULT: 20 passed, 0 failed
+python -X utf8 tests/multiselect.py                   -> MULTISELECT RESULT: 107 passed, 0 failed
+python -X utf8 tests/layouts.py                       -> LAYOUTS RESULT: 265 passed, 0 failed
+python -X utf8 tests/import_documents.py              -> IMPORT RESULT: 130 passed, 0 failed
+python -X utf8 tests/copilot.py                       -> COPILOT RESULT: 152 passed, 0 failed
+python -X utf8 tests/copilot_context.py               -> COPILOT CONTEXT RESULT: 112 passed, 0 failed
+python -X utf8 tests/copilot_write.py                 -> COPILOT WRITE RESULT: 139 passed, 0 failed
+python -X utf8 tests/copilot_update.py                -> COPILOT UPDATE RESULT: 146 passed, 0 failed
+python -X utf8 tests/copilot_real_api.py              -> 未运行（本轮未提供 DEEPSEEK_API_KEY；不代表真实外部 API 端到端验收）
+应用内联脚本 node --check                              -> OK（rc=0）；validate_data.py 确认恰好 3 个真实 <script>
 ```
+
+本轮文档导入验收使用 `tests/fixtures/import/` 中的真实 PDF/DOCX 文件（含中文、特殊字符、嵌套列表、长文档、加密/扫描/损坏/空文件等），不是 Mock；预览界面截图写入 `tests/artifacts/import-preview-{desktop,mobile-dark}.png`，已目视检查桌面与 390×844 深色主题下预览卡片、控件与可读性。
 
 本轮体验打磨视觉验收截图位于 `tests/artifacts/copilot-polish-{light,dark,error,streaming,mobile,proposal-focus,proposal-stale}.png`，覆盖浅色/深色 Markdown（标题、粗体、斜体、行内代码、引用、列表、代码块、有效与失效引用）、HTTP 401 告警卡片、流式光标与停止按钮、390×844 移动端气泡与代码块边界、提案审核焦点迁移，以及单项失效实时标注；已逐张目视检查，气泡与告警卡片均位于面板内，无横向裁切或 Toast 残影。
 
 > 本轮 `tests/copilot.py` 的官方 Logo/扩展服务商/自定义品牌检查与其余 Copilot 流程均使用本地 mock 或离线页面：其中 mock SSE 只验证前端请求负载、头像同步、清洗与持久化逻辑，不验证各第三方服务真实可达性、CORS 策略或真实模型输出质量。服务商接入仍以目标服务允许浏览器直连（CORS/预检）为前提。
 
-> `tests/copilot.py`、`tests/copilot_context.py` 与 `tests/copilot_write.py` 的模型响应来自本地 mock SSE 服务：验证前端请求负载、Orb 状态、SSE 解析、错误分类、上下文构建/预览、引用渲染与定位逻辑，以及 M3.1 提案解析、拦截、人工审核、目标变化保护、最终确认、写入、排序与撤销/重做逻辑。`tests/copilot_real_api.py` 是独立的真实外部 DeepSeek API 浏览器直连验收（使用当前 DeepSeek 配置，旧配置自动迁移后真实请求成功，未输出密钥或回答正文）；它不代表其他 OpenAI 兼容服务的兼容性，也不证明真实模型遵循三节格式/引用规则或 M3.1 提案协议，以及真实模型输出质量。
+> `tests/copilot.py`、`tests/copilot_context.py`、`tests/copilot_write.py` 与 `tests/copilot_update.py` 的模型响应来自本地 mock SSE 服务：验证前端请求负载、Orb 状态、SSE 解析、错误分类、上下文构建/预览、引用渲染与定位逻辑，以及 M3.1 新增提案和 M3.2 更新提案的解析、拦截、人工审核、目标变化保护、最终确认、原子写入、排序与撤销/重做逻辑。`tests/copilot_real_api.py` 是独立的真实外部 DeepSeek API 浏览器直连验收（使用当前 DeepSeek 配置，旧配置自动迁移后真实请求成功，未输出密钥或回答正文）；它不代表其他 OpenAI 兼容服务的兼容性，也不证明真实模型遵循三节格式/引用规则或 M3.1/M3.2 提案协议，以及真实模型输出质量。
 >
 > 布局验收中，253 节点夹具在 `org` / `fishbone` 下自动适应后的缩放约为 5%～10%，文字在整图视角下不可读但全部节点框均在视口内；放大滚动或折叠分支后可正常阅读与编辑。
 
@@ -498,6 +564,9 @@ window.addEventListener('message', ev => {
 
 ## 7. 导入导出格式补充
 
+- **PDF 文档导入**：本地 PDF.js 3.11.174 逐页提取文本并按坐标/字号合并行（`vendor/pdfjs/`，worker 作为离线 fake-worker 内联运行，无外部 worker/blob/CDN）。显式标题规则（`第 N 章/节/篇/部/卷/编`、`Chapter/Section`、`附录/Appendix`、`1.1`/`1.`/`（一）` 等）结合字号与粗体候选识别标题层级，同级标题保持为兄弟节点；识别到标题时默认按章节生成树节点、正文写入对应节点 `note`，可在预览中切换「按页面生成」（每个有文本页面为 `第 N 页` 节点，完整页面文本写入 `note`）。无标题时自动回退按页面生成。扫描版/纯图片 PDF 不支持 OCR；加密 PDF、损坏/空 PDF、无文本 PDF 分别给出明确错误；`.doc` 不支持并提示转换为 `.docx`。
+- **DOCX 文档导入**：本地 Mammoth.js 1.13.1 将 `.docx` 转为安全 HTML 后由应用重建树结构（`vendor/mammoth/`）。`Title/Subtitle/标题 1–6` 等标题样式转为树节点并保持层级；普通段落与表格（每行 `单元格 | 单元格`）追加到当前标题节点 `note`；项目符号/编号列表转为子节点并递归处理 Mammoth 输出的真实嵌套 `<ul>/<ol>`；HTML 实体与 `<>&"'` 等特殊字符按文本内容还原。图片、嵌入对象与复杂公式不导入。
+- **文档导入预览与限制**：解析完成后在 `#importModal`（`z-index: 81`，复用现有 CSS 变量、玻璃卡片与 `600px` 移动端断点）显示节点层级、备注摘要、节点/备注/字符统计与警告，最多渲染 200 行。确认前不修改当前文档、撤销栈与 dirty；取消 / 关闭 / `Esc` / 解析中取消 / 失败均保留当前知识库，失败以 `toast('导入失败：…', true)` 提示。限制：单文件 30 MB、PDF 最多解析前 200 页、节点上限 300、单节点备注 16,000 字符、总备注 280,000 字符；超限产生警告并截断或合并到当前节点备注；导入超过 25 节点或 4,000 字符备注时应用现有 `applySmartView()` 折叠备注/分支。PDF.js 与 Mammoth.js 通过 `tools/build_import_vendor.py` 转义后内联在现有应用 `<script>` 开头，不新增 `<script>` 元素，来源/许可证见 `vendor/SOURCES.md`。
 - **OPML 2.0**：`<head><title>` 保存文档标题；每个节点 `<outline text="…" _note="…" url="…">`，子节点为嵌套 `<outline>`；特殊字符与换行（`&#10;`）均转义。导入时 `text/_text/title` 作为文本、`_note/note` 备注、`url/_link/link` 链接；单根 OPML 现在也保留 `<title>` 作为文档 `meta.title`（多根时合成一个以标题为文本的根节点）。
 - **Markdown 全文**：`# 根` + `## 章节` + 备注正文 + 子节点标题；代码块内的空行会保留；不安全链接降级为纯文本提示。
 - **Markdown 大纲导入**：支持 `#` 标题层级与 `-/*/+/数字.` 缩进列表；无缩进列表项自动成为根节点，单根时直接作为文档根。
@@ -511,6 +580,7 @@ window.addEventListener('message', ev => {
 
 - 仅以系统 Chromium（Chrome）为验收目标；Firefox / Safari 未经自动化验证，`showSaveFilePicker` / 目录句柄 / 外部修改自动重载等 File System Access 能力在非 Chromium 浏览器会降级为下载与 `webkitdirectory` 导入。
 - 单文件运行时中的内嵌数据由 `tools/build.py` 维护；直接编辑 `mindcanvas.html` 里 `#mindcanvas-data` 的 JSON 会被 `--check` 与 `validate_data.py` 判定为过期。
+- 文档导入边界：仅支持文本型 PDF 与 `.docx`；不提供 OCR、PDF 密码输入/破解或旧版 `.doc` 解析，扫描版 PDF 会明确提示不支持，`.doc` 提示先转换为 `.docx`。PDF 复杂多栏/表格按文本行坐标尽力还原，不保证跨栏阅读顺序；DOCX 图片、嵌入对象、批注、修订与复杂公式不导入，仅保留标题、段落、列表、表格文本与备注。导入受 30 MB / 200 页 / 300 节点 / 单备注 16,000 字符 / 总备注 280,000 字符上限约束，超出内容会被截断或合并并在预览中警告；大文档会自动折叠备注与分支以降低渲染开销。
 - PNG 导出为整图栅格化，超大展开图受浏览器 canvas 限制，代码中按最长边 8000px 等比缩放；极端大文档建议使用 SVG 导出。
 - 撤销/重做栈不记录选中状态：若撤销使当前选中节点不存在，选中会被清除并收起阅读面板（重做恢复节点后需重新点选）。
 - `Shift+拖拽` 框选只命中当前可见节点（被折叠分支内的节点不会入选）；触屏长按约 480ms 触发多选，长按后浮动工具栏会停在移动端阅读面板上方，可能遮挡画布局部，可拖拽空白平移画布。
@@ -522,10 +592,11 @@ window.addEventListener('message', ev => {
   - `org` / `logic` / `fishbone` / `timeline` 的键盘方向导航在 `focus` 模式外按几何位置进行；`logic` 保持与 `right` 相同的 `dir` 方向导航语义。聚焦模式在所有布局下仍临时使用向右布局（既有行为），退出后恢复原布局。
   - 布局切换仅修改 `doc.layout` 且按既有约定标脏/计入撤销栈；新的非 `right`/`mindmap` 布局不会自动折叠分支（智能初始视图只折叠既有两种布局）。初始嵌入数据使用规范字符串 `"layout": "mindmap"`，首次打开启用智能初始视图（根 + 9 章 = 10 节点、备注全部折叠）。
   - 导出 SVG 的内联 `SVG_CSS` 始终包含鱼骨/时间轴装饰的样式规则（即使当前布局未使用这些装饰元素），不影响渲染。
-- Knowledge Copilot 边界（第一阶段 + 第二阶段 + M3.1 已实现）：
-  - 已实现文本 Chat Completions + SSE 基础对话、面板内配置界面、只读知识上下文（单节点/多节点/章节·分支/全知识库）、发送前上下文预览、字符预算与显式截断/省略、三节结构化回答提示与样式、`[[nodeId]]` 引用核验与点击定位；M3.1 仅支持由 AI 生成**新增子节点或同级节点**的结构化提案，并经用户逐项编辑、接受/拒绝、最终确认后写入，且每项独立进入撤销/重做历史。**仍未实现**编辑、移动、重排、合并或删除节点以及直接修改备注/标签/关联线的操作，也不支持批量写操作或绕过人工审核的写入；未扩展工具调用、多模态、多 Agent 编排或自主联网研究。
+- Knowledge Copilot 边界（第一阶段 + 第二阶段 + M3.1 + M3.2 已实现）：
+  - 已实现文本 Chat Completions + SSE 基础对话、面板内配置界面、只读知识上下文（单节点/多节点/章节·分支/全知识库）、发送前上下文预览、字符预算与显式截断/省略、三节结构化回答提示与样式、`[[nodeId]]` 引用核验与点击定位；M3.1 支持由 AI 生成**新增子节点或同级节点**的结构化提案，M3.2 支持由 AI 生成**更新现有节点标题 / 正文 / 标签（单字段或组合）**的结构化提案，均须经用户逐项编辑/接受或拒绝、核对最终变更清单并再次确认后写入；M3.1 每项新增独立进入撤销/重做历史，M3.2 整批更新以一次原子 `changed()` 作为一条撤销/重做历史记录。Copilot 仍未实现更新节点其他字段（图标/颜色/链接/时间/自定义字段等）、修改节点 ID/父子层级/关联线，或删除、移动、重排、合并节点，也不支持绕过人工审核的直接写入或未确认的批量写操作；未扩展工具调用、多模态、多 Agent 编排或自主联网研究。
   - M3.1 提案协议仅接受 `child` / `sibling`、位于当轮上下文 `validIds` 内的目标节点、非空标题、可选 `before`/`after` 位置（`child` 不支持 `before`，根节点不能新增同级节点）与字符串备注/字符串数组标签；顶层或单条提案的多余字段、非法操作类型与超出上限（前 30 条原始提案、10 条有效提案）的项目均被拦截且不可执行。目标节点或文档在审核/确认期间变化会使批次或单条提案失效（`stale` 锁存）；被拒绝/待审核/被拦截项永不写入，确认前绝不修改知识库。
-  - `tests/copilot_write.py` 的提案与普通对话回复均来自本地 mock SSE 服务：验证提案解析、拦截、审核交互、目标变化保护、最终确认、写入顺序、独立撤销/重做、深色主题与移动端布局；不验证真实模型是否会稳定输出符合协议的 JSON、提案质量或真实外部 API 的端到端表现，也不代表其他 OpenAI 兼容服务的兼容性。
+  - M3.2 更新提案协议仅接受 `op: "update_node"`、位于当轮上下文 `validIds` 内的现有 `targetId`、非空唯一且仅含 `title`/`note`/`tags` 的 `fields`、键集合与 `fields` 完全一致且与快照逐字段匹配的 `original`、键集合一致且类型正确的 `suggested`（标题非空、备注/标签可为空表示清空、至少一个字段实际变化）与非空 `reason`；未知字段、非法结构/类型、快照不一致、no-op 与超限项均被拦截且不可审核。更新提案失效校验只关注文档代次、目标是否存在及目标标题/备注/标签是否变化，**忽略并保留**父级/子节点/同级结构变化；任一已接受项失效或校验失败会阻止整批写入（无部分成功），提交异常时回滚全部已修改字段且不记录历史；写入只改所列字段并在清空时删除 `note`/`tags` 属性，保留其他字段/自定义字段、子节点与关联线。
+  - `tests/copilot_write.py` 与 `tests/copilot_update.py` 的提案与普通对话回复均来自本地 mock SSE 服务：分别验证 M3.1 新增提案与 M3.2 更新提案的解析、拦截、审核交互、目标变化保护、最终确认、写入（原子性/顺序/回滚）、撤销/重做、深色主题与移动端布局；不验证真实模型是否会稳定输出符合协议的 JSON、提案质量或真实外部 API 的端到端表现，也不代表其他 OpenAI 兼容服务的兼容性。
   - 自动模式只根据当前选择决定范围，不会把单个选中节点擅自扩展成所在章节；章节/分支模式必须由用户在预览中显式选择。上下文内容只取自当前文档树与 `relations`，忽略画布坐标、布局模式、折叠/备注折叠状态与聚焦视图，不保证包含未选中的同级/祖先正文。
   - 上下文总预算为 28,000 字符；超预算时可能省略部分关联线、节点或正文，预览与 `[知识上下文]` 头部会给出截断/省略统计和警告。预览节点列表只渲染前 200 个节点，其余以原文为准；被省略的节点不能作为有效引用。
   - 引用按“当轮发送上下文快照 + 当前文档仍存在该节点”双重校验；模型可能不按三节格式输出或输出无法核验的引用，此时按纯文本/不可点击提示处理，并在消息 meta 汇总忽略数量。文档被替换或节点被删除后，历史回答中的引用会重新校验并降级为不可点击。
