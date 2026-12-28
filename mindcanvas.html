@@ -117,6 +117,63 @@ button,input,textarea{font:inherit;color:inherit}
 #moveModal label{display:block;font-size:12px;color:var(--text-2);margin:0 0 5px}
 #moveModal select{width:100%;border:1px solid var(--border);background:var(--card);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--text);outline:none;margin-bottom:14px;font-family:var(--font)}
 #moveModal select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--hover)}
+/* ---------- 知识库管理 / JSON 导入选择 ---------- */
+#libModal,#jsonImportModal{position:fixed;inset:0;background:rgba(10,12,20,.45);z-index:79;display:grid;place-items:center;padding:16px}
+#libModal .lib-card{position:static;width:min(680px,94vw);max-height:min(86vh,720px);padding:0;display:flex;flex-direction:column;overflow:hidden;border-radius:18px}
+.lib-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--border);flex:none}
+.lib-head h3{margin:0;font-size:15px;line-height:1.4}
+.lib-head p{margin:4px 0 0;font-size:11.5px;line-height:1.45;color:var(--text-2)}
+.lib-close{border:0;background:none;cursor:pointer;font-size:20px;color:var(--text-2);border-radius:8px;width:30px;height:30px;display:grid;place-items:center;flex:none}
+.lib-close:hover{background:var(--hover);color:var(--accent)}
+.lib-list{flex:1;min-height:120px;overflow:auto;padding:8px 12px;overscroll-behavior:contain}
+.lib-item{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:11px;border:1px solid transparent}
+.lib-item+.lib-item{margin-top:4px}
+.lib-item:hover{background:var(--hover)}
+.lib-item.active{border-color:color-mix(in srgb,var(--accent) 34%,var(--border));background:color-mix(in srgb,var(--accent) 8%,var(--card))}
+.lib-main{flex:1;min-width:0;border:0;background:none;text-align:left;cursor:pointer;padding:0;color:var(--text);font-family:var(--font)}
+.lib-name-row{display:flex;align-items:center;gap:7px;min-width:0}
+.lib-name{font-size:13.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lib-badge{flex:none;font-size:10.5px;font-weight:650;color:var(--accent);background:var(--hover);border-radius:99px;padding:2px 7px}
+.lib-meta{margin-top:3px;font-size:11.5px;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lib-dirty{color:var(--rel);font-weight:600}
+.lib-actions{display:flex;gap:5px;flex:none}
+.lib-actions button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:7px;padding:4px 8px;font-size:11.5px;cursor:pointer;font-family:var(--font)}
+.lib-actions button:hover{border-color:var(--accent);color:var(--accent);background:var(--hover)}
+.lib-actions button.danger:hover{border-color:#dc2626;color:#dc2626;background:rgba(220,38,38,.1)}
+.lib-actions button:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+.lib-empty{padding:26px 10px;text-align:center;font-size:12.5px;color:var(--text-2)}
+.lib-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px 12px;border-top:1px solid var(--border);flex:none}
+.lib-foot button{border:1px solid var(--border);background:var(--card);border-radius:8px;padding:7px 12px;font-size:12.5px;cursor:pointer;font-family:var(--font)}
+.lib-foot button:hover{background:var(--hover)}
+.lib-foot button.pri{background:var(--accent);color:#fff;border-color:transparent}
+.lib-foot button.pri:hover{opacity:.92}
+.lib-foot .lib-spacer{flex:1}
+#jsonImportModal .card{position:static;width:min(440px,92vw);padding:20px 22px}
+#jsonImportModal h4{margin:0 0 6px;font-size:15px}
+.json-import-desc{margin:0 0 12px;font-size:12px;line-height:1.55;color:var(--text-2);overflow-wrap:anywhere}
+.json-import-opts{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
+.json-import-opt{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--card);cursor:pointer;font-size:12.5px;line-height:1.45}
+.json-import-opt:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--card))}
+.json-import-opt input{margin:2px 0 0;accent-color:var(--accent)}
+.json-import-opt span{min-width:0}
+.json-import-opt strong{display:block;color:var(--text);font-size:12.5px}
+.json-import-opt small{display:block;margin-top:2px;color:var(--text-2);font-size:11.5px}
+#jsonImportModal .mbtns{display:flex;justify-content:flex-end;gap:8px}
+#jsonImportModal .mbtns button{border:1px solid var(--border);background:var(--card);border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer}
+#jsonImportModal .mbtns button.pri{background:var(--accent);color:#fff;border-color:transparent}
+@media(max-width:600px){
+  #libModal,#jsonImportModal{padding:10px}
+  #libModal .lib-card{width:100%;max-height:calc(100vh - 20px);border-radius:16px}
+  .lib-head{padding:14px 14px 10px}
+  .lib-list{padding:6px 8px}
+  .lib-item{flex-wrap:wrap;align-items:flex-start}
+  .lib-actions{width:100%;padding-left:2px}
+  .lib-actions button{flex:1}
+  .lib-foot{padding:10px 12px 12px}
+  .lib-foot button{flex:1}
+  .lib-foot .lib-spacer{display:none}
+  #jsonImportModal .card{width:100%;padding:18px 16px}
+}
 /* ---------- PDF / DOCX 文档导入预览 ---------- */
 #importModal{position:fixed;inset:0;background:rgba(10,12,20,.45);z-index:81;display:grid;place-items:center;padding:20px}
 #importModal .im-card{position:static;width:min(760px,94vw);max-height:min(86vh,760px);display:flex;flex-direction:column;padding:0;border-radius:18px;overflow:hidden;background:var(--card);box-shadow:0 24px 64px rgba(15,23,42,.26),0 2px 8px rgba(15,23,42,.10)}
@@ -1043,6 +1100,32 @@ textarea.cp-prop-input{resize:vertical;min-height:42px;max-height:120px}
 </div>
 <div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="card glass"><h4 id="mTitle"></h4><input id="mInput" spellcheck="false" hidden><div class="mbtns"><button id="mCancel" type="button">取消</button><button id="mOk" type="button" class="pri">确定</button></div></div></div>
 <div id="moveModal" hidden role="dialog" aria-modal="true" aria-labelledby="moveTitle"><div class="card glass"><h4 id="moveTitle">批量移动节点</h4><label for="moveTarget">目标父节点（已选节点及其子树不可选）</label><select id="moveTarget" spellcheck="false"></select><div class="mbtns"><button id="moveCancel" type="button">取消</button><button id="moveOk" type="button" class="pri">移动</button></div></div></div>
+<div id="libModal" hidden role="dialog" aria-modal="true" aria-labelledby="libTitle">
+  <div class="lib-card card glass">
+    <div class="lib-head">
+      <div><h3 id="libTitle">知识库管理</h3><p id="libMeta">每个知识库独立保存文档、草稿与撤销历史</p></div>
+      <button id="libClose" class="lib-close" type="button" aria-label="关闭知识库管理" title="关闭 (Esc)">×</button>
+    </div>
+    <div id="libList" class="lib-list" role="list" aria-label="知识库列表"></div>
+    <div class="lib-foot">
+      <button id="libNew" type="button" class="pri">＋ 新建知识库</button>
+      <button id="libImport" type="button">导入文件…</button>
+      <span class="lib-spacer"></span>
+      <button id="libCloseBtn" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+<div id="jsonImportModal" hidden role="dialog" aria-modal="true" aria-labelledby="jsonImportTitle">
+  <div class="card glass">
+    <h4 id="jsonImportTitle">导入 JSON 文件</h4>
+    <p id="jsonImportDesc" class="json-import-desc"></p>
+    <div class="json-import-opts" role="radiogroup" aria-label="JSON 导入方式">
+      <label class="json-import-opt"><input type="radio" name="jsonImportMode" id="jsonImportNew" value="new" checked><span><strong>新建知识库（默认）</strong><small>保留当前知识库，将文件作为独立知识库导入。</small></span></label>
+      <label class="json-import-opt"><input type="radio" name="jsonImportMode" id="jsonImportReplace" value="replace"><span><strong>替换当前知识库</strong><small>用文件内容覆盖当前知识库；需要再次确认，取消不会修改当前知识库。</small></span></label>
+    </div>
+    <div class="mbtns"><button id="jsonImportCancel" type="button">取消</button><button id="jsonImportOk" type="button" class="pri">继续</button></div>
+  </div>
+</div>
 <div id="mdMeasure" aria-hidden="true"></div>
 <input type="file" id="fileInput" accept=".json,.md,.markdown,.txt,.opml,.xml,.pdf,.docx,.doc" hidden>
 <input type="file" id="dirInput" webkitdirectory directory multiple hidden>
@@ -1469,6 +1552,571 @@ const store = { get(k){ try { return localStorage.getItem(k); } catch { return n
 const MOD = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+';
 const AUTOSAVE = 'mindcanvas.autosave';
 const DRAFT = 'mindcanvas.draft.v1';
+/* ---------- 多知识库：IndexedDB 持久化 / 兼容迁移 ---------- */
+const LIB_DB_NAME = 'mindcanvas-libraries', LIB_DB_VERSION = 2, LIB_FALLBACK_KEY = 'mindcanvas.libraries.fallback.v1', LIB_LEGACY_SAVED = '\u0000legacy';
+let libDb = null, libReady = false, libFallback = false, libActiveId = null, libActiveName = '', libCreatedAt = 0, libWriteChain = Promise.resolve(), libSuppressPersist = false, libBootPromise = null;
+const libRuntime = new Map();
+const libNewId = () => 'lib-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+const libEnsureReady = () => libBootPromise || Promise.resolve();
+
+function libOpenDb(){
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+    let req;
+    try { req = window.indexedDB.open(LIB_DB_NAME, LIB_DB_VERSION); } catch (err) { return reject(err); }
+    let settled = false;
+    const fail = err => { if (!settled) { settled = true; reject(err || new Error('IndexedDB open failed')); } };
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains('libraries')) db.createObjectStore('libraries', {keyPath: 'id'});
+      if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', {keyPath: 'key'});
+      if (!db.objectStoreNames.contains('snapshots')) {
+        const snapStore = db.createObjectStore('snapshots', {keyPath: 'id'});
+        if (!snapStore.indexNames.contains('libraryId')) snapStore.createIndex('libraryId', 'libraryId', {unique: false});
+      }
+    };
+    req.onsuccess = () => { if (!settled) { settled = true; resolve(req.result); } };
+    req.onerror = () => fail(req.error);
+    req.onblocked = () => fail(new Error('IndexedDB open blocked'));
+  });
+}
+function libIdbReq(req){ return new Promise((resolve, reject) => { req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error || new Error('IndexedDB request failed')); }); }
+function libIdbDone(tx){ return new Promise((resolve, reject) => { tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error || new Error('IndexedDB transaction failed')); tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted')); }); }
+async function libDbReadAll(){
+  if (!libDb) return {libs: [], activeId: null};
+  const tx = libDb.transaction(['libraries', 'meta'], 'readonly');
+  const libsReq = libIdbReq(tx.objectStore('libraries').getAll());
+  const metaReq = libIdbReq(tx.objectStore('meta').get('activeId'));
+  const [libs, meta] = await Promise.all([libsReq, metaReq]);
+  await libIdbDone(tx);
+  return {libs: Array.isArray(libs) ? libs : [], activeId: meta && meta.value ? String(meta.value) : null};
+}
+async function libDbWrite(records, activeId, removeIds){
+  if (!libDb) throw new Error('IndexedDB unavailable');
+  const tx = libDb.transaction(['libraries', 'meta'], 'readwrite');
+  const storeObj = tx.objectStore('libraries');
+  for (const rec of records || []) storeObj.put(rec);
+  for (const id of removeIds || []) storeObj.delete(id);
+  if (activeId !== undefined) tx.objectStore('meta').put({key: 'activeId', value: activeId});
+  await libIdbDone(tx);
+}
+function libFallbackRead(){
+  try {
+    const p = JSON.parse(localStorage.getItem(LIB_FALLBACK_KEY) || 'null');
+    if (p && Array.isArray(p.libs)) return {libs: p.libs.filter(r => r && r.id && r.doc && typeof r.doc === 'object'), activeId: p.activeId || null};
+  } catch {}
+  return {libs: [], activeId: null};
+}
+function libFallbackWriteAll(data){ try { localStorage.setItem(LIB_FALLBACK_KEY, JSON.stringify({libs: data.libs || [], activeId: data.activeId || null})); return true; } catch { return false; } }
+function libQueueWrite(fn){
+  const run = () => Promise.resolve().then(fn);
+  const p = libWriteChain.then(run, run);
+  libWriteChain = p.catch(() => {});
+  return p;
+}
+async function libReadStored(){
+  if (libFallback) return libFallbackRead();
+  if (!libDb) return {libs: [], activeId: null};
+  return libDbReadAll();
+}
+async function libWriteStored(records, activeId, removeIds){
+  if (libFallback) {
+    const data = libFallbackRead();
+    for (const rec of records || []) {
+      const i = data.libs.findIndex(r => r.id === rec.id);
+      if (i >= 0) data.libs[i] = rec; else data.libs.push(rec);
+    }
+    for (const id of removeIds || []) data.libs = data.libs.filter(r => r.id !== id);
+    if (activeId !== undefined) data.activeId = activeId;
+    if (!libFallbackWriteAll(data)) throw new Error('本地存储不可用');
+    return;
+  }
+  await libDbWrite(records, activeId, removeIds);
+}
+function libCleanDoc(d){ return JSON.parse(JSON.stringify({format: 'mindcanvas', version: 1, meta: d.meta, layout: d.layout, root: cleanNode(d.root), relations: d.relations || []})); }
+function libRecordFromDoc(id, d, extra = {}){
+  const now = Date.now();
+  return {
+    id,
+    name: extra.name || (d.meta && d.meta.title) || '未命名导图',
+    doc: libCleanDoc(d),
+    createdAt: extra.createdAt || now,
+    updatedAt: extra.updatedAt || now,
+    dirty: !!extra.dirty,
+    savedCore: extra.savedCore !== undefined ? extra.savedCore : coreSnapshot(d)
+  };
+}
+function libMakeActiveRecord(extra = {}){
+  const now = Date.now();
+  return {
+    id: libActiveId,
+    name: libActiveName || (doc && doc.meta && doc.meta.title) || '未命名导图',
+    doc: JSON.parse(serialize()),
+    createdAt: extra.createdAt || libCreatedAt || now,
+    updatedAt: extra.updatedAt || now,
+    dirty: !!dirty,
+    savedCore: savedCore || coreSnapshot(doc)
+  };
+}
+function libPersistActive(){
+  if (!libReady || libSuppressPersist || !libActiveId) return Promise.resolve();
+  const rec = libMakeActiveRecord();
+  if (libFallback) {
+    try {
+      const data = libFallbackRead();
+      const i = data.libs.findIndex(r => r.id === rec.id);
+      if (i >= 0) data.libs[i] = rec; else data.libs.push(rec);
+      if (!data.activeId) data.activeId = rec.id;
+      libFallbackWriteAll(data);
+    } catch {}
+    return Promise.resolve();
+  }
+  return libQueueWrite(async () => { try { await libDbWrite([rec]); } catch {} });
+}
+function libSetActiveMeta(id){
+  if (!libReady) return Promise.resolve();
+  if (libFallback) {
+    try { const data = libFallbackRead(); data.activeId = id; libFallbackWriteAll(data); } catch {}
+    return Promise.resolve();
+  }
+  return libQueueWrite(async () => { try { await libDbWrite([], id); } catch {} });
+}
+function libCaptureRuntimeState(){ return {history: history.slice(), hIndex, fileHandle, fileStamp, dirHandle, dirEntry, dirStamps}; }
+function libRestoreRuntimeState(rt){
+  if (!rt) { history = [JSON.stringify(doc)]; hIndex = 0; fileHandle = null; fileStamp = 0; dirHandle = null; dirEntry = null; dirStamps = ''; return; }
+  history = Array.isArray(rt.history) && rt.history.length ? rt.history.slice() : [JSON.stringify(doc)];
+  hIndex = Math.max(0, Math.min(history.length - 1, Number(rt.hIndex) || 0));
+  fileHandle = rt.fileHandle || null; fileStamp = Number(rt.fileStamp) || 0;
+  dirHandle = rt.dirHandle || null; dirEntry = rt.dirEntry || null; dirStamps = rt.dirStamps || '';
+}
+function libResetUiForChange(){
+  hideMenu(); closeLayoutPicker();
+  if (!$('#searchbar').hidden) closeSearch();
+  if (outlineOpen) toggleOutline(false);
+  if (!ins.hidden || settings.inspector) { settings.inspector = false; saveSettings(); syncInspector(); }
+  if (linking) { linking = null; stage.classList.remove('linking'); }
+  recoverBar.hidden = true; pendingDraft = null;
+}
+function libRestoreRecordIntoView(rec, opts = {}){
+  const prev = libSuppressPersist;
+  libSuppressPersist = true;
+  try {
+    libActiveId = rec.id; libCreatedAt = rec.createdAt || Date.now();
+    libActiveName = rec.name || (rec.doc && rec.doc.meta && rec.doc.meta.title) || '未命名导图';
+    loadDoc(rec.doc, {keepDraft: true, keepView: !!opts.keepView, _fromLibrary: true});
+  } finally { libSuppressPersist = prev; }
+  savedCore = rec.savedCore !== undefined ? rec.savedCore : coreSnapshot(doc);
+  recomputeDirty(); updateTitle(); refreshUI();
+}
+function libParseLegacy(){
+  const out = [];
+  let draft = null, auto = null;
+  try { draft = JSON.parse(store.get(DRAFT) || 'null'); } catch {}
+  if (draft && draft.data && typeof draft.data === 'object') {
+    try { const d = normalize(draft.data); out.push({kind: 'draft', d, ts: Number(draft.ts) || Date.now()}); } catch {}
+  }
+  try { auto = JSON.parse(store.get(AUTOSAVE) || 'null'); } catch {}
+  if (auto) { try { const d = normalize(auto); out.push({kind: 'autosave', d, ts: Date.now()}); } catch {} }
+  return out;
+}
+async function libBoot(){
+  const startEpoch = docEpoch;
+  let db = null, fallback = false;
+  try { db = await libOpenDb(); } catch { fallback = true; }
+  libDb = db; libFallback = fallback;
+  let data = {libs: [], activeId: null};
+  try { data = fallback ? libFallbackRead() : await libDbReadAll(); } catch {}
+  let libs = Array.isArray(data.libs) ? data.libs.filter(r => r && r.id && r.doc && typeof r.doc === 'object') : [];
+  const writes = [];
+  let activeId = data.activeId ? String(data.activeId) : null;
+  let defaultId = null, migratedActive = null, legacyTouched = false, writeFailed = false;
+  if (!libs.length) {
+    const now = Date.now();
+    const rid = libNewId();
+    const rec = libRecordFromDoc(rid, doc, {createdAt: now, updatedAt: now, dirty: false, savedCore: coreSnapshot(doc)});
+    libs.push(rec); writes.push(rec); defaultId = rid; activeId = rid;
+  }
+  const seenCores = new Set();
+  for (const r of libs) { try { seenCores.add(coreSnapshot(normalize(r.doc))); } catch {} }
+  if (!fallback) {
+    const legacy = libParseLegacy();
+    for (const item of legacy) {
+      legacyTouched = true;
+      let core = '';
+      try { core = coreSnapshot(item.d); } catch { continue; }
+      if (seenCores.has(core)) continue;
+      seenCores.add(core);
+      const now = Date.now();
+      const rec = libRecordFromDoc(libNewId(), item.d, {createdAt: item.ts || now, updatedAt: now, dirty: true, savedCore: LIB_LEGACY_SAVED});
+      libs.push(rec); writes.push(rec);
+      if (!migratedActive) migratedActive = rec.id;
+    }
+    if (migratedActive) activeId = migratedActive;
+  }
+  if (!libs.some(r => r.id === activeId)) activeId = libs[0] && libs[0].id || null;
+  try {
+    if (fallback) {
+      if (defaultId || activeId !== data.activeId || !data.libs || !data.libs.length) libFallbackWriteAll({libs, activeId});
+    } else {
+      const needWrite = writes.length > 0 || activeId !== data.activeId || !Array.isArray(data.libs) || data.libs.length === 0;
+      if (needWrite) await libDbWrite(writes, activeId);
+    }
+  } catch { writeFailed = true; }
+  if (!fallback && !writeFailed && legacyTouched) { store.remove(DRAFT); store.remove(AUTOSAVE); }
+  const activeRec = libs.find(r => r.id === activeId) || libs[0];
+  const externalChanged = docEpoch !== startEpoch;
+  if (activeRec) {
+    if (externalChanged) {
+      libActiveId = activeRec.id; libCreatedAt = activeRec.createdAt || Date.now();
+      libActiveName = activeRec.name || (activeRec.doc && activeRec.doc.meta && activeRec.doc.meta.title) || (doc.meta && doc.meta.title) || '未命名导图';
+      savedCore = coreSnapshot(doc);
+      recomputeDirty(); updateTitle(); refreshUI();
+      libReady = true;
+      try { await libPersistActive(); } catch {}
+      return {fallback, defaultId, migratedActive, externalChanged: true};
+    }
+    const alreadyCurrent = defaultId && activeRec.id === defaultId && !migratedActive;
+    if (alreadyCurrent) {
+      libActiveId = activeRec.id; libCreatedAt = activeRec.createdAt || Date.now();
+      libActiveName = activeRec.name || (doc.meta && doc.meta.title) || '未命名导图';
+      savedCore = activeRec.savedCore || coreSnapshot(doc);
+      recomputeDirty(); updateTitle(); refreshUI();
+    } else {
+      libResetUiForChange();
+      libRestoreRecordIntoView(activeRec);
+      libRuntime.delete(activeRec.id);
+    }
+  }
+  libReady = true;
+  return {fallback, defaultId, migratedActive};
+}
+async function libFlushActive(opts = {}){
+  if (!libReady || !libActiveId) return;
+  if (editing) commitEdit();
+  flushIns();
+  await libPersistActive();
+  if (opts.capture) { try { libRuntime.set(libActiveId, libCaptureRuntimeState()); } catch {} }
+}
+async function switchLibrary(id){
+  id = String(id || '');
+  await libEnsureReady();
+  if (!id || id === libActiveId) return false;
+  if (editing) commitEdit();
+  flushIns();
+  await libFlushActive({capture: true});
+  let data;
+  try { data = await libReadStored(); } catch { toast('读取知识库失败', true); return false; }
+  const rec = (data.libs || []).find(r => r.id === id);
+  if (!rec) { toast('知识库不存在或已删除', true); return false; }
+  const rt = libRuntime.get(id);
+  libResetUiForChange();
+  libRestoreRecordIntoView(rec);
+  if (rt) libRestoreRuntimeState(rt);
+  else { history = [JSON.stringify(doc)]; hIndex = 0; fileHandle = null; fileStamp = 0; dirHandle = null; dirEntry = null; dirStamps = ''; }
+  savedCore = rec.savedCore !== undefined ? rec.savedCore : coreSnapshot(doc);
+  recomputeDirty(); updateTitle(); refreshUI();
+  await libSetActiveMeta(id);
+  cpResetForLibrary();
+  return true;
+}
+async function createLibraryFromDoc(input, opts = {}){
+  await libEnsureReady();
+  const d = normalize(input);                 // 先校验，失败时不改动当前知识库
+  if (editing) commitEdit();
+  flushIns();
+  await libFlushActive({capture: true});
+  const prevLibId = libActiveId;
+  const beforeSrc = opts.snapshotBefore === false ? '' : String(opts.snapshotBefore || 'before-import');
+  if (beforeSrc) snapAutoCurrent(beforeSrc, prevLibId);
+  const now = Date.now(), id = opts.id || libNewId();
+  const prev = libSuppressPersist;
+  libResetUiForChange();
+  libSuppressPersist = true;
+  try {
+    libActiveId = id; libCreatedAt = opts.createdAt || now;
+    libRuntime.delete(id);
+    loadDoc(d, {keepDraft: true, _fromLibrary: true});
+    fileHandle = opts.fileHandle || null; fileStamp = Number(opts.fileStamp) || 0;
+    dirHandle = opts.dirHandle || null; dirEntry = opts.dirEntry || null; dirStamps = opts.dirStamps || '';
+    if (opts.smartView) applySmartView();
+  } finally { libSuppressPersist = prev; }
+  libActiveName = opts.name || (doc.meta && doc.meta.title) || (d.meta && d.meta.title) || '未命名导图';
+  savedCore = opts.savedCore !== undefined ? opts.savedCore : coreSnapshot(doc);
+  setDirty(!!opts.dirty && !sameCore(coreSnapshot(doc), savedCore));
+  updateTitle(); refreshUI();
+  const rec = libMakeActiveRecord({createdAt: opts.createdAt || now, updatedAt: now});
+  await libQueueWrite(() => libWriteStored([rec], id));
+  const afterSrc = opts.snapshotAfter === false ? '' : String(opts.snapshotAfter || 'after-import');
+  if (afterSrc) { try { snapAuto(afterSrc, JSON.parse(serialize()), id); } catch {} }
+  cpResetForLibrary();
+  return rec;
+}
+async function replaceCurrentLibrary(input, opts = {}){
+  await libEnsureReady();
+  const d = normalize(input);                 // 先校验，失败时不改动当前知识库
+  if (editing) commitEdit();
+  flushIns();
+  await libWriteChain;
+  const targetId = libActiveId;
+  const beforeSrc = opts.snapshotBefore === false ? '' : String(opts.snapshotBefore || 'before-import');
+  if (beforeSrc) snapAutoCurrent(beforeSrc, targetId);
+  const prev = libSuppressPersist;
+  if (!opts.keepView) libResetUiForChange();
+  libSuppressPersist = true;
+  try {
+    loadDoc(d, {keepDraft: true, keepView: !!opts.keepView, _fromLibrary: true});
+    if (opts.keepHandles) {
+      if (opts.dirEntry !== undefined) dirEntry = opts.dirEntry;
+      if (opts.dirStamps !== undefined) dirStamps = opts.dirStamps;
+      if (opts.fileStamp !== undefined) fileStamp = Number(opts.fileStamp) || 0;
+    } else {
+      fileHandle = opts.fileHandle || null; fileStamp = Number(opts.fileStamp) || 0;
+      dirHandle = opts.dirHandle || null; dirEntry = opts.dirEntry || null; dirStamps = opts.dirStamps || '';
+    }
+    if (opts.smartView) applySmartView();
+  } finally { libSuppressPersist = prev; }
+  libRuntime.delete(targetId);
+  if (!libActiveName) libActiveName = (doc.meta && doc.meta.title) || '未命名导图';
+  savedCore = opts.savedCore !== undefined ? opts.savedCore : coreSnapshot(doc);
+  setDirty(false); updateTitle(); refreshUI();
+  const rec = libMakeActiveRecord({});
+  await libQueueWrite(() => libWriteStored([rec], targetId));
+  const afterSrc = opts.snapshotAfter === false ? '' : String(opts.snapshotAfter || 'after-import');
+  if (afterSrc) { try { snapAuto(afterSrc, JSON.parse(serialize()), targetId); } catch {} }
+  if (!opts.keepCopilot) cpResetForLibrary();
+  return rec;
+}
+async function newBlankLibrary(){
+  await libEnsureReady();
+  await createLibraryFromDoc({root: {text: '中心主题'}}, {snapshotBefore: false, snapshotAfter: false});
+  toast('已新建知识库');
+}
+async function loadSampleLibrary(){
+  await libEnsureReady();
+  await createLibraryFromDoc(SAMPLE, {snapshotBefore: false, snapshotAfter: false});
+  toast('已载入内置示例到新知识库');
+}
+/* ---------- P1：自动快照与持久化版本（按知识库隔离） ---------- */
+const SNAP_FALLBACK_KEY = 'mindcanvas.snapshots.fallback.v1';
+const SNAP_AUTO_LIMIT = 20;
+const SNAP_SOURCE_LABELS = {
+  'before-import': '导入前自动快照',
+  'after-import': '导入后自动快照',
+  'before-edit': '编辑前自动快照',
+  'after-save': '保存后自动快照',
+  'before-copilot-write': 'Copilot 写入前自动快照',
+  'after-copilot-write': 'Copilot 写入后自动快照',
+  'manual': '手动版本'
+};
+let snapWriteChain = Promise.resolve(), snapMuted = false, snapTsLast = 0, snapCounter = 0;
+const snapIsRecord = s => !!(s && typeof s === 'object' && typeof s.id === 'string' && typeof s.libraryId === 'string' && s.doc && typeof s.doc === 'object');
+const snapNextId = () => 'snap-' + Date.now().toString(36) + '-' + (++snapCounter).toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+function snapNextTs(){ const now = Date.now(); snapTsLast = now > snapTsLast ? now : snapTsLast + 1; return snapTsLast; }
+function snapSortAsc(list){ return list.slice().sort((a, b) => ((Number(a.createdAt) || 0) - (Number(b.createdAt) || 0)) || String(a.id).localeCompare(String(b.id))); }
+function snapSortDesc(list){ return list.slice().sort((a, b) => ((Number(b.createdAt) || 0) - (Number(a.createdAt) || 0)) || String(b.id).localeCompare(String(a.id))); }
+function snapDefaultName(source, d){
+  const label = SNAP_SOURCE_LABELS[source] || ('自动快照（' + source + '）');
+  const title = d && d.meta && d.meta.title ? String(d.meta.title).trim() : '';
+  return title ? label + ' · ' + shortText(title, 32) : label;
+}
+function snapCleanDoc(d){
+  const fill = n => Object.assign({}, n, {children: Array.isArray(n.children) ? n.children.map(fill) : []});
+  return JSON.parse(JSON.stringify({format: 'mindcanvas', version: 1, meta: d.meta, layout: d.layout, root: cleanNode(fill(d.root)), relations: d.relations || []}));
+}
+function snapBuildRecord(libraryId, srcDoc, opts = {}){
+  try {
+    if (!libraryId || !srcDoc || !srcDoc.root) return null;
+    const clean = snapCleanDoc(srcDoc);
+    const kind = opts.kind === 'manual' ? 'manual' : 'auto';
+    const source = String(opts.source || (kind === 'manual' ? 'manual' : 'auto'));
+    let name = opts.name == null ? '' : String(opts.name).trim();
+    if (!name) {
+      const title = (clean.meta && clean.meta.title) || '未命名导图';
+      name = kind === 'manual' ? ('手动版本 · ' + title) : snapDefaultName(source, clean);
+    }
+    return {
+      id: snapNextId(), libraryId: String(libraryId), name, kind, source,
+      createdAt: snapNextTs(),
+      title: (clean.meta && clean.meta.title) || '',
+      stats: docStats(clean),
+      core: coreSnapshot(clean),
+      doc: clean
+    };
+  } catch { return null; }
+}
+function snapFallbackRead(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(SNAP_FALLBACK_KEY) || 'null');
+    const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.snapshots) ? raw.snapshots : []);
+    return list.filter(snapIsRecord);
+  } catch { return []; }
+}
+function snapFallbackWriteAll(list){
+  try { localStorage.setItem(SNAP_FALLBACK_KEY, JSON.stringify({version: 1, snapshots: list})); return true; } catch { return false; }
+}
+function snapQueueWrite(fn){
+  const run = () => Promise.resolve().then(fn);
+  const p = snapWriteChain.then(run, run);
+  snapWriteChain = p.catch(() => {});
+  return p;
+}
+async function snapReadForLibrary(libraryId){
+  if (!libraryId) return [];
+  if (libFallback) return snapSortDesc(snapFallbackRead().filter(s => s.libraryId === libraryId));
+  if (!libDb) throw new Error('IndexedDB unavailable');
+  const tx = libDb.transaction(['snapshots'], 'readonly');
+  const done = libIdbDone(tx);
+  const req = tx.objectStore('snapshots').index('libraryId').getAll(String(libraryId));
+  const rows = await libIdbReq(req);
+  await done;
+  return snapSortDesc((Array.isArray(rows) ? rows : []).filter(snapIsRecord).filter(s => s.libraryId === libraryId));
+}
+async function snapReadById(libraryId, id){
+  if (!libraryId || !id) return null;
+  if (libFallback) return snapFallbackRead().find(s => s.id === id && s.libraryId === libraryId) || null;
+  if (!libDb) throw new Error('IndexedDB unavailable');
+  const tx = libDb.transaction(['snapshots'], 'readonly');
+  const done = libIdbDone(tx);
+  const req = tx.objectStore('snapshots').get(String(id));
+  const rec = await libIdbReq(req);
+  await done;
+  return rec && snapIsRecord(rec) && rec.libraryId === libraryId ? rec : null;
+}
+async function snapStoreDb(rec){
+  if (!libDb) throw new Error('IndexedDB unavailable');
+  const tx = libDb.transaction(['snapshots'], 'readwrite');
+  const os = tx.objectStore('snapshots');
+  const done = libIdbDone(tx);
+  const req = os.index('libraryId').getAll(rec.libraryId);
+  let stored = null;
+  req.onsuccess = () => {
+    try {
+      const existing = (Array.isArray(req.result) ? req.result : []).filter(snapIsRecord).filter(s => s.libraryId === rec.libraryId);
+      const asc = snapSortAsc(existing);
+      const latest = asc[asc.length - 1];
+      if (rec.kind === 'auto' && latest && sameCore(latest.core, rec.core)) return;
+      os.put(rec);
+      stored = rec;
+      if (rec.kind === 'auto') {
+        const autos = asc.filter(s => s.kind === 'auto');
+        const over = autos.length + 1 - SNAP_AUTO_LIMIT;
+        for (let i = 0; i < over; i++) os.delete(autos[i].id);
+      }
+    } catch (err) { stored = null; try { tx.abort(); } catch {} }
+  };
+  await done;
+  return stored;
+}
+function snapStoreFallback(rec){
+  const all = snapFallbackRead();
+  const asc = snapSortAsc(all.filter(s => s.libraryId === rec.libraryId));
+  const latest = asc[asc.length - 1];
+  if (rec.kind === 'auto' && latest && sameCore(latest.core, rec.core)) return null;
+  let next = all.concat([rec]);
+  if (rec.kind === 'auto') {
+    const autos = asc.filter(s => s.kind === 'auto');
+    const over = autos.length + 1 - SNAP_AUTO_LIMIT;
+    if (over > 0) {
+      const drop = new Set(autos.slice(0, over).map(s => s.id));
+      next = next.filter(s => !drop.has(s.id));
+    }
+  }
+  if (!snapFallbackWriteAll(next)) throw new Error('本地存储不可用');
+  return rec;
+}
+async function snapStoreRecord(rec){
+  if (libFallback) return snapStoreFallback(rec);
+  return snapStoreDb(rec);
+}
+function snapAuto(source, srcDoc, libraryId){
+  try {
+    if (!libReady) return Promise.resolve(null);
+    const libId = libraryId || libActiveId;
+    if (!libId || !srcDoc) return Promise.resolve(null);
+    const rec = snapBuildRecord(libId, srcDoc, {kind: 'auto', source});
+    if (!rec) return Promise.resolve(null);
+    return snapQueueWrite(async () => { try { return await snapStoreRecord(rec); } catch { return null; } }).catch(() => null);
+  } catch { return Promise.resolve(null); }
+}
+function snapAutoCurrent(source, libraryId){
+  try {
+    if (!libReady || !doc) return Promise.resolve(null);
+    const libId = libraryId || libActiveId;
+    if (!libId) return Promise.resolve(null);
+    const copy = JSON.parse(serialize());
+    return snapAuto(source, copy, libId);
+  } catch { return Promise.resolve(null); }
+}
+async function snapCreateManual(name, opts = {}){
+  try {
+    await libEnsureReady();
+    if (!libReady || !libActiveId) return null;
+    if (editing) { try { commitEdit(); } catch {} }
+    const libId = libActiveId;
+    let srcDoc = null;
+    try { srcDoc = JSON.parse(serialize()); } catch {}
+    if (!srcDoc) return null;
+    const rec = snapBuildRecord(libId, srcDoc, {kind: 'manual', source: opts.source || 'manual', name});
+    if (!rec) return null;
+    return await snapQueueWrite(async () => { try { return await snapStoreRecord(rec); } catch { return null; } });
+  } catch { return null; }
+}
+function snapDeleteLibrary(libraryId){
+  libraryId = String(libraryId || '');
+  if (!libraryId) return Promise.resolve();
+  return snapQueueWrite(async () => {
+    try {
+      if (libFallback) {
+        const all = snapFallbackRead();
+        const next = all.filter(s => s.libraryId !== libraryId);
+        if (next.length !== all.length) snapFallbackWriteAll(next);
+        return;
+      }
+      if (!libDb) return;
+      const tx = libDb.transaction(['snapshots'], 'readwrite');
+      const os = tx.objectStore('snapshots');
+      const done = libIdbDone(tx);
+      const req = os.index('libraryId').getAll(libraryId);
+      req.onsuccess = () => { try { for (const s of (req.result || [])) os.delete(s.id); } catch {} };
+      await done;
+    } catch {}
+  }).catch(() => {});
+}
+function snapSummary(rec){
+  return {
+    id: rec.id, libraryId: rec.libraryId, name: rec.name, kind: rec.kind, source: rec.source,
+    createdAt: rec.createdAt,
+    title: rec.title || (rec.doc && rec.doc.meta && rec.doc.meta.title) || '',
+    stats: rec.stats ? {nodes: Number(rec.stats.nodes) || 0, noteChars: Number(rec.stats.noteChars) || 0} : {nodes: 0, noteChars: 0},
+    core: rec.core || ''
+  };
+}
+const snapVersionsApi = {
+  async list(libraryId){
+    try {
+      await libEnsureReady();
+      const libId = libraryId == null ? libActiveId : String(libraryId || '');
+      if (!libId) return [];
+      const rows = await snapQueueWrite(async () => { try { return await snapReadForLibrary(libId); } catch { return []; } }).catch(() => []);
+      return snapSortDesc(rows).map(snapSummary);
+    } catch { return []; }
+  },
+  async get(id, libraryId){
+    try {
+      await libEnsureReady();
+      const libId = libraryId == null ? libActiveId : String(libraryId || '');
+      if (!libId || !id) return null;
+      const rec = await snapQueueWrite(async () => { try { return await snapReadById(libId, String(id)); } catch { return null; } }).catch(() => null);
+      return rec ? JSON.parse(JSON.stringify(rec)) : null;
+    } catch { return null; }
+  },
+  async create(name, opts){
+    return snapCreateManual(name, opts || {});
+  },
+  async flush(){
+    try { await snapQueueWrite(async () => {}); } catch {}
+  }
+};
 const FONT = 'system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
 const PALETTE = ['#6366f1','#ec4899','#f59e0b','#10b981','#0ea5e9','#8b5cf6','#ef4444','#14b8a6'];
 const LEVEL = [
@@ -1749,9 +2397,19 @@ function stripView(n){
   if (n.children && n.children.length) o.children = n.children.map(stripView);
   return o;
 }
+function stableJson(v){
+  if (Array.isArray(v)) return '[' + v.map(x => x === undefined ? 'null' : stableJson(x)).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + stableJson(v[k])).join(',') + '}';
+  return JSON.stringify(v);
+}
 function coreSnapshot(d){
   const src = d || doc;
-  return JSON.stringify({meta: src.meta, layout: src.layout, root: stripView(src.root), relations: src.relations || []});
+  return stableJson({meta: src.meta, layout: src.layout, root: stripView(src.root), relations: src.relations || []});
+}
+function sameCore(a, b){
+  if (a === b) return true;
+  if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
+  try { return stableJson(JSON.parse(a)) === stableJson(JSON.parse(b)); } catch { return false; }
 }
 function docStats(d = doc){
   let nodes = 0, noteChars = 0;
@@ -2623,17 +3281,31 @@ mm.addEventListener('pointermove', e => { if (e.buttons) mmGo(e); });
 /* ---------- 历史 / 未保存状态 / 草稿 ---------- */
 function updateTitle(){ if (doc) document.title = (dirty ? '● ' : '') + (doc.meta.title || '未命名导图') + ' · MindCanvas'; }
 function setDirty(v){ dirty = !!v; $('#dirty').classList.toggle('on', dirty); updateTitle(); }
-function recomputeDirty(){ setDirty(coreSnapshot(doc) !== savedCore); }
+function recomputeDirty(){ setDirty(!sameCore(coreSnapshot(doc), savedCore)); }
 function saveDraft(){
-  try {
-    store.set(DRAFT, JSON.stringify({v: 1, ts: Date.now(), title: doc.meta.title || '', data: JSON.parse(serialize())}));
-    store.set(AUTOSAVE, JSON.stringify(doc));
-  } catch {}
+  if (!libReady || libFallback) {
+    try {
+      store.set(DRAFT, JSON.stringify({v: 1, ts: Date.now(), title: doc.meta.title || '', data: JSON.parse(serialize())}));
+      store.set(AUTOSAVE, JSON.stringify(doc));
+    } catch {}
+  }
+  libPersistActive();
 }
-function clearDraft(){ store.remove(DRAFT); store.remove(AUTOSAVE); }
-function markSaved(){ history[hIndex] = JSON.stringify(doc); savedCore = coreSnapshot(doc); setDirty(false); clearDraft(); refreshUI(); }
+function clearDraft(){
+  // 旧版草稿仅在回退模式或尚未完成迁移时清理；IndexedDB 模式由 libBoot 在迁移成功后清理。
+  if (libFallback && libReady) { store.remove(DRAFT); store.remove(AUTOSAVE); }
+  libPersistActive();
+}
+function markSaved(){ history[hIndex] = JSON.stringify(doc); savedCore = coreSnapshot(doc); setDirty(false); clearDraft(); refreshUI(); snapAutoCurrent('after-save'); }
 function commit(viewOnly = false){
   const snap = JSON.stringify(doc); if (snap === history[hIndex]) return;
+  if (!viewOnly && !snapMuted && libReady && libActiveId) {
+    try {
+      let prevDoc = null;
+      try { prevDoc = JSON.parse(history[hIndex]); } catch {}
+      if (prevDoc) snapAuto('before-edit', prevDoc, libActiveId);
+    } catch {}
+  }
   history.length = hIndex + 1; history.push(snap); if (history.length > 200) history.shift();
   hIndex = history.length - 1;
   recomputeDirty();
@@ -2646,7 +3318,7 @@ function changed(viewOnly = false){ insDirty = false; render(); commit(viewOnly)
 // 合并历史：把当前状态写回栈顶（用于“新增节点 + 首次命名”合并为一步撤销）
 function amendTop(){
   history[hIndex] = JSON.stringify(doc);
-  recomputeDirty(); if (dirty) saveDraft(); refreshUI();
+  recomputeDirty(); if (dirty) saveDraft(); else libPersistActive(); refreshUI();
   if (window.parent !== window) window.parent.postMessage({type: 'mindcanvas:change', data: JSON.parse(serialize())}, '*');
 }
 function flushIns(){ if (insDirty) { insDirty = false; commit(); } }
@@ -3737,6 +4409,150 @@ function openModal(title, withInput, onOk, initVal = ''){
   inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); submit(); } else if (e.key === 'Escape') { e.preventDefault(); close(); } };
   if (withInput) { inp.focus(); inp.select(); } else ok.focus();
 }
+/* ---------- 多知识库管理 UI ---------- */
+const libModalEl = $('#libModal'), libListEl = $('#libList'), libMetaEl = $('#libMeta');
+let libManagerCache = [], libManagerBusy = false;
+function libFmtTime(ts){ try { return new Date(ts).toLocaleString(); } catch { return ''; } }
+function libCloseManager(){ libModalEl.hidden = true; }
+function libRenderManagerList(data){
+  const libs = (data.libs || []).slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  libManagerCache = libs;
+  libListEl.textContent = '';
+  libMetaEl.textContent = '共 ' + libs.length + ' 个知识库 · 每个知识库独立保存文档、草稿与撤销历史';
+  if (!libs.length) {
+    const empty = document.createElement('div'); empty.className = 'lib-empty'; empty.textContent = '暂无知识库';
+    libListEl.append(empty);
+    return;
+  }
+  for (const rec of libs) {
+    const active = rec.id === libActiveId;
+    const item = document.createElement('div');
+    item.className = 'lib-item' + (active ? ' active' : '');
+    item.setAttribute('role', 'listitem');
+    item.dataset.libId = rec.id;
+    const main = document.createElement('button');
+    main.type = 'button'; main.className = 'lib-main'; main.dataset.libAct = 'switch';
+    main.setAttribute('aria-current', active ? 'true' : 'false');
+    const nameRow = document.createElement('div'); nameRow.className = 'lib-name-row';
+    const nameEl = document.createElement('span'); nameEl.className = 'lib-name';
+    nameEl.textContent = rec.name || (rec.doc && rec.doc.meta && rec.doc.meta.title) || '未命名导图';
+    nameRow.append(nameEl);
+    if (active) {
+      const badge = document.createElement('span'); badge.className = 'lib-badge'; badge.textContent = '当前';
+      nameRow.append(badge);
+    }
+    const meta = document.createElement('div'); meta.className = 'lib-meta';
+    let nodes = 0; try { nodes = docStats(rec.doc).nodes; } catch {}
+    const isDirty = active ? dirty : !!rec.dirty;
+    meta.append(document.createTextNode(nodes + ' 节点 · 更新于 ' + (libFmtTime(rec.updatedAt) || '未知时间')));
+    if (isDirty) {
+      const dirtyEl = document.createElement('span'); dirtyEl.className = 'lib-dirty'; dirtyEl.textContent = ' · 有未保存修改';
+      meta.append(dirtyEl);
+    }
+    main.append(nameRow, meta);
+    const actions = document.createElement('div'); actions.className = 'lib-actions';
+    const renameBtn = document.createElement('button'); renameBtn.type = 'button'; renameBtn.dataset.libAct = 'rename'; renameBtn.textContent = '重命名';
+    const delBtn = document.createElement('button'); delBtn.type = 'button'; delBtn.dataset.libAct = 'delete'; delBtn.className = 'danger'; delBtn.textContent = '删除';
+    delBtn.disabled = libs.length <= 1;
+    actions.append(renameBtn, delBtn);
+    item.append(main, actions);
+    libListEl.append(item);
+  }
+}
+async function libRenderManager(){
+  let data;
+  try { data = await libReadStored(); } catch { data = {libs: [], activeId: libActiveId}; }
+  libRenderManagerList(data);
+}
+async function openLibManager(){
+  if (libManagerBusy) return;
+  libManagerBusy = true;
+  try {
+    await libEnsureReady();
+    if (editing) commitEdit();
+    flushIns();
+    await libFlushActive();
+    libModalEl.hidden = false;
+    await libRenderManager();
+    try { $('#libClose').focus(); } catch {}
+  } finally { libManagerBusy = false; }
+}
+async function libRenameById(id){
+  const rec = libManagerCache.find(r => r.id === id);
+  if (!rec) return;
+  const current = rec.name || (rec.doc && rec.doc.meta && rec.doc.meta.title) || '未命名导图';
+  openModal('重命名知识库', true, async val => {
+    const name = String(val || '').trim();
+    if (!name) { toast('知识库名称不能为空', true); return; }
+    try {
+      if (id === libActiveId) {
+        libActiveName = name;
+        await libPersistActive();
+      } else {
+        const d = await libReadStored();
+        const r = (d.libs || []).find(x => x.id === id);
+        if (!r) { toast('知识库不存在或已删除', true); return; }
+        r.name = name; r.updatedAt = Date.now();
+        await libQueueWrite(() => libWriteStored([r]));
+      }
+      toast('已重命名为：' + name);
+      if (!libModalEl.hidden) await libRenderManager();
+    } catch (err) { toast('重命名失败：' + (err && err.message ? err.message : '未知错误'), true); }
+  }, current);
+}
+function libConfirmDelete(id){
+  const rec = libManagerCache.find(r => r.id === id);
+  if (!rec) return;
+  if (libManagerCache.length <= 1) { toast('至少保留一个知识库', true); return; }
+  const name = rec.name || '未命名导图';
+  openModal('确定删除知识库「' + shortText(name, 24) + '」吗？删除后无法恢复。', false, async () => {
+    try {
+      if (id === libActiveId) {
+        const other = libManagerCache.find(r => r.id !== id);
+        if (!other) { toast('至少保留一个知识库', true); return; }
+        const ok = await switchLibrary(other.id);
+        if (!ok) return;
+      }
+      await libQueueWrite(() => libWriteStored([], undefined, [id]));
+      await snapDeleteLibrary(id);
+      libRuntime.delete(id);
+      toast('已删除知识库：' + shortText(name, 24));
+      if (!libModalEl.hidden) await libRenderManager();
+    } catch (err) { toast('删除失败：' + (err && err.message ? err.message : '未知错误'), true); }
+  });
+}
+libListEl.addEventListener('click', async e => {
+  const item = e.target && e.target.closest ? e.target.closest('.lib-item') : null;
+  if (!item) return;
+  const id = item.dataset.libId;
+  const actEl = e.target.closest('[data-lib-act]');
+  const act = actEl ? actEl.dataset.libAct : 'switch';
+  if (act === 'rename') { await libRenameById(id); return; }
+  if (act === 'delete') { libConfirmDelete(id); return; }
+  if (libManagerBusy) return;
+  libManagerBusy = true;
+  try {
+    if (id === libActiveId) { libCloseManager(); return; }
+    const ok = await switchLibrary(id);
+    if (ok) {
+      const name = libActiveName;
+      libCloseManager();
+      toast('已切换知识库：' + name);
+    }
+  } finally { libManagerBusy = false; }
+});
+$('#libClose').addEventListener('click', libCloseManager);
+$('#libCloseBtn').addEventListener('click', libCloseManager);
+libModalEl.addEventListener('click', e => { if (e.target === libModalEl) libCloseManager(); });
+$('#libNew').addEventListener('click', async () => {
+  if (libManagerBusy) return;
+  libManagerBusy = true;
+  try { await newBlankLibrary(); libCloseManager(); }
+  catch (err) { toast('新建知识库失败：' + (err && err.message ? err.message : '未知错误'), true); }
+  finally { libManagerBusy = false; }
+});
+$('#libImport').addEventListener('click', () => { libCloseManager(); openFile(); });
+
 function renameDoc(){
   openModal('重命名导图', true, val => {
     const name = val.trim();
@@ -3751,8 +4567,24 @@ function withDiscardCheck(run){
   if (!dirty) return run();
   openModal('当前导图有未保存的修改，确定放弃吗？', false, run);
 }
+function createManualVersionDialog(){
+  if (editing) commitEdit();
+  flushIns();
+  const title = (doc && doc.meta && doc.meta.title) || '未命名导图';
+  let stamp = ''; try { stamp = new Date().toLocaleString(); } catch {}
+  const defName = title + ' · 手动版本' + (stamp ? ' ' + stamp : '');
+  openModal('创建版本快照', true, async val => {
+    const name = String(val == null ? '' : val).trim();
+    if (!name) { toast('版本名称不能为空', true); return; }
+    const rec = await snapCreateManual(name, {source: 'manual'});
+    if (rec) toast('已创建版本：' + shortText(rec.name, 28));
+    else toast('创建版本失败，当前编辑不受影响', true);
+  }, defName);
+}
 const fileMenu = () => [
-  {label: '新建', run: () => withDiscardCheck(() => { fileHandle = null; dirHandle = null; dirEntry = null; loadDoc({root: {text: '中心主题'}}); })},
+  {label: '知识库管理…', run: openLibManager},
+  {label: '创建版本快照…', run: createManualVersionDialog}, '-',
+  {label: '新建知识库', run: () => newBlankLibrary()},
   {label: '打开文件…', key: MOD + 'O', run: openFile},
   {label: '打开文件夹（多 JSON）…', run: openFolder},
   {label: '保存', key: MOD + 'S', run: () => save(false)},
@@ -3767,7 +4599,7 @@ const fileMenu = () => [
   {label: '导出 SVG 矢量图（当前视图）', run: () => exportSVGFile(false)},
   {label: '导出 PNG（全部展开）', run: () => exportPNG(true)},
   {label: '导出 SVG（全部展开）', run: () => exportSVGFile(true)}, '-',
-  {label: '载入内置示例', run: () => withDiscardCheck(() => { fileHandle = null; dirHandle = null; dirEntry = null; loadDoc(SAMPLE); })}
+  {label: '载入内置示例到新知识库', run: () => loadSampleLibrary()}
 ];
 const nodeMenu = () => { const i = info.get(sel), root = !i.parent; return [
   {label: '编辑文字', key: 'F2', run: () => startEdit(sel)},
@@ -3884,14 +4716,57 @@ function loadDoc(input, opts = {}){
   }
   history = [JSON.stringify(doc)]; hIndex = 0;
   savedCore = opts.unsaved ? '\u0000unsaved' : coreSnapshot(doc);
-  if (!opts.keepDraft && !opts.keepView) clearDraft();
+  if (!opts.keepDraft && !opts.keepView && !opts._fromLibrary) clearDraft();
   pendingDraft = null; hideRecover();
   matches = []; matchSet = new Set(); mIdx = -1;
   syncInsets(); setDirty(false); updateTitle();
   render(!!opts.keepView); if (!opts.keepView) fit(false);
   syncInspector(); syncNotesBtn(); syncFocusBar();
   if (opts.unsaved) recomputeDirty();   // 恢复草稿/未保存加载：立即标记“未保存”并触发关闭提醒
+  if (!opts._fromLibrary && libReady && !libSuppressPersist) libPersistActive();
 }
+/* ---------- JSON 导入选择：默认新建知识库，替换当前知识库需二次确认 ---------- */
+const jsonImportModalEl = $('#jsonImportModal'), jsonImportDesc = $('#jsonImportDesc');
+const jsonImportNew = $('#jsonImportNew'), jsonImportReplace = $('#jsonImportReplace');
+const jsonImportOk = $('#jsonImportOk'), jsonImportCancel = $('#jsonImportCancel');
+let jsonImportPending = null;
+function closeJsonImportChoice(cancel){
+  const had = !!jsonImportPending;
+  jsonImportPending = null;
+  jsonImportModalEl.hidden = true;
+  if (cancel && had) toast('已取消导入，当前知识库未修改');
+}
+function openJsonImportChoice(pending){
+  jsonImportPending = pending;
+  jsonImportNew.checked = true; jsonImportReplace.checked = false;
+  jsonImportDesc.textContent = '文件「' + pending.name + '」已通过 JSON 校验。请选择导入方式：';
+  jsonImportModalEl.hidden = false;
+  setTimeout(() => { if (jsonImportPending && !jsonImportModalEl.hidden) { try { jsonImportOk.focus(); } catch {} } }, 20);
+}
+async function confirmJsonImportChoice(){
+  const p = jsonImportPending;
+  if (!p) return;
+  if (jsonImportReplace.checked) {
+    openModal('确认替换当前知识库？当前知识库内容将被该文件覆盖，且无法撤销。', false, async () => {
+      const cur = jsonImportPending;
+      if (!cur) return;
+      closeJsonImportChoice(false);
+      try {
+        await replaceCurrentLibrary(cur.doc, {fileHandle: cur.handle || null, fileStamp: cur.fileStamp || 0});
+        toast('已打开 ' + cur.name + ' · 已替换当前知识库');
+      } catch (err) { toast('无法解析文件：' + (err && err.message ? err.message : '未知错误'), true); }
+    });
+    return;
+  }
+  closeJsonImportChoice(false);
+  try {
+    await createLibraryFromDoc(p.doc, {name: (p.doc.meta && p.doc.meta.title) || p.name.replace(/\.[^.]+$/, ''), fileHandle: p.handle || null, fileStamp: p.fileStamp || 0});
+    toast('已打开 ' + p.name + ' · 已保存为新知识库');
+  } catch (err) { toast('无法解析文件：' + (err && err.message ? err.message : '未知错误'), true); }
+}
+jsonImportCancel.addEventListener('click', () => closeJsonImportChoice(true));
+jsonImportOk.addEventListener('click', confirmJsonImportChoice);
+jsonImportModalEl.addEventListener('click', e => { if (e.target === jsonImportModalEl) closeJsonImportChoice(true); });
 async function loadFile(file, handle){
   const name = file.name || '';
   const docKind = documentImportKind(file);
@@ -3903,18 +4778,25 @@ async function loadFile(file, handle){
     });
     return;
   }
-  withDiscardCheck(async () => {
-    try {
-      const text = await file.text();
-      const isJson = /\.json$/i.test(name) || /^\s*\{/.test(text);
-      const isOpml = !isJson && (/\.(opml|xml)$/i.test(name) || /^\s*(?:<\?xml[^>]*>\s*)?<opml\b/i.test(text));
-      dirHandle = null; dirEntry = null;
-      if (isJson) { loadDoc(text); fileHandle = handle || null; fileStamp = file.lastModified; }
-      else if (isOpml) { loadDoc(docFromOpml(text, name.replace(/\.[^.]+$/, ''))); fileHandle = null; }
-      else { const nodes = parseOutline(text); loadDoc({root: nodes.length === 1 ? nodes[0] : {text: name.replace(/\.[^.]+$/, ''), children: nodes}}); fileHandle = null; }
-      toast('已打开 ' + name + (fileHandle ? ' · 外部修改将自动重载' : ''));
-    } catch (err) { toast('无法解析文件：' + err.message, true); }
-  });
+  try {
+    const text = await file.text();
+    const isJson = /\.json$/i.test(name) || /^\s*\{/.test(text);
+    const isOpml = !isJson && (/\.(opml|xml)$/i.test(name) || /^\s*(?:<\?xml[^>]*>\s*)?<opml\b/i.test(text));
+    if (isJson) {
+      const parsed = normalize(text);
+      openJsonImportChoice({name, handle: handle || null, fileStamp: file.lastModified || 0, doc: parsed});
+      return;
+    }
+    const baseName = name.replace(/\.[^.]+$/, '');
+    let d;
+    if (isOpml) d = normalize(docFromOpml(text, baseName));
+    else {
+      const nodes = parseOutline(text);
+      d = normalize({root: nodes.length === 1 ? nodes[0] : {text: baseName, children: nodes}});
+    }
+    await createLibraryFromDoc(d, {name: d.meta.title || baseName});
+    toast('已打开 ' + name + ' · 已保存为新知识库');
+  } catch (err) { toast('无法解析文件：' + (err && err.message ? err.message : '未知错误'), true); }
 }
 async function openFile(){
   if (!window.showOpenFilePicker) return fileInput.click();
@@ -4624,15 +5506,15 @@ function confirmDocImport(){
   const payload = {doc: st.doc, fileName: st.fileName, kind: st.kind, stats: st.stats, prevFocus: st.prevFocus};
   docImport = null; docImportSeq++;
   closeDocImportModal();
-  const apply = () => {
+  (async () => {
     try {
-      loadDoc(payload.doc);
-      fileHandle = null; dirHandle = null; dirEntry = null;
-      if (payload.stats.nodes > 25 || payload.stats.chars > 4000) applySmartView();
-      toast(`已导入 ${payload.kind === 'pdf' ? 'PDF' : 'DOCX'}：${payload.fileName}（${payload.stats.nodes} 个节点）`);
+      const smart = payload.stats.nodes > 25 || payload.stats.chars > 4000;
+      const d = normalize(payload.doc);
+      const name = d.meta.title || payload.fileName.replace(/\.[^.]+$/, '');
+      await createLibraryFromDoc(d, {name, smartView: smart});
+      toast(`已导入 ${payload.kind === 'pdf' ? 'PDF' : 'DOCX'}：${payload.fileName}（${payload.stats.nodes} 个节点）· 已保存为新知识库`);
     } catch (err) { toast('导入失败：' + (err && err.message ? err.message : '未知错误'), true); }
-  };
-  withDiscardCheck(apply);
+  })();
 }
 imClose.addEventListener('click', () => cancelDocImport());
 imCancel.addEventListener('click', () => cancelDocImport());
@@ -4746,9 +5628,13 @@ async function writeDirFile(rootHandle, relPath, text){
 async function loadFolderFromHandle(handle, keepView = false){
   const {map, stampSig} = await readDirHandle(handle);
   const {doc: assembled, entry, count} = assembleFolder(map, handle.name);
-  fileHandle = null; dirHandle = handle; dirEntry = entry; dirStamps = stampSig;
-  loadDoc(assembled, {keepView});
-  if (!keepView) toast(`已打开文件夹 ${handle.name}（合并 ${count} 个 JSON · 支持自动热重载）`);
+  if (keepView) {
+    await replaceCurrentLibrary(assembled, {keepView: true, keepCopilot: true, keepHandles: true, dirEntry: entry, dirStamps: stampSig});
+    return;
+  }
+  const d = normalize(assembled);
+  await createLibraryFromDoc(d, {name: d.meta.title || handle.name, dirHandle: handle, dirEntry: entry, dirStamps: stampSig});
+  toast(`已打开文件夹 ${handle.name}（合并 ${count} 个 JSON · 已保存为新知识库 · 支持自动热重载）`);
 }
 async function loadFolderFromFileList(fileList){
   const files = [...fileList].filter(f => /\.json$/i.test(f.name));
@@ -4762,23 +5648,21 @@ async function loadFolderFromFileList(fileList){
     else map.set(normPath(f.name), await f.text());
   }
   const {doc: assembled, entry, count} = assembleFolder(map, folderName);
-  fileHandle = null; dirHandle = null; dirEntry = entry; dirStamps = '';
-  loadDoc(assembled);
-  toast(`已导入文件夹 ${folderName}（合并 ${count} 个 JSON）`);
+  const d = normalize(assembled);
+  await createLibraryFromDoc(d, {name: d.meta.title || folderName, dirEntry: entry});
+  toast(`已导入文件夹 ${folderName}（合并 ${count} 个 JSON · 已保存为新知识库）`);
 }
 async function openFolder(){
-  withDiscardCheck(async () => {
-    if (window.showDirectoryPicker) {
-      try {
-        const h = await window.showDirectoryPicker({mode: 'readwrite'});
-        return await loadFolderFromHandle(h);
-      } catch (err) {
-        if (err.name === 'AbortError') return;
-        // 沙箱/权限受限时自动降级到 webkitdirectory
-      }
+  if (window.showDirectoryPicker) {
+    try {
+      const h = await window.showDirectoryPicker({mode: 'readwrite'});
+      return await loadFolderFromHandle(h);
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+      // 沙箱/权限受限时自动降级到 webkitdirectory
     }
-    dirInput.click();
-  });
+  }
+  dirInput.click();
 }
 dirInput.addEventListener('change', async () => {
   const fl = dirInput.files;
@@ -4836,7 +5720,7 @@ setInterval(async () => {                // 监听外部（Agent）对单文件�
       const f = await fileHandle.getFile();
       if (f.lastModified !== fileStamp) {
         if (dirty) { fileStamp = f.lastModified; toast('文件已被外部修改；本地有未保存修改，未自动重载'); }
-        else { loadDoc(await f.text(), {keepView: true}); fileStamp = f.lastModified; toast('检测到文件更新，已自动重载'); }
+        else { await replaceCurrentLibrary(await f.text(), {keepView: true, keepCopilot: true, keepHandles: true, fileStamp: f.lastModified}); toast('检测到文件更新，已自动重载'); }
       }
     }
   } catch {}
@@ -4863,28 +5747,26 @@ window.addEventListener('drop', async e => {
   const items = e.dataTransfer.items, item = items && items[0];
   let h = null; try { if (item && item.getAsFileSystemHandle) h = await item.getAsFileSystemHandle(); } catch {}
   if (h && h.kind === 'directory') {
-    return withDiscardCheck(async () => {
-      try { await loadFolderFromHandle(h); }
-      catch (err) { toast('打开文件夹失败：' + err.message, true); }
-    });
+    try { await loadFolderFromHandle(h); }
+    catch (err) { toast('打开文件夹失败：' + err.message, true); }
+    return;
   }
   const wk = item && item.webkitGetAsEntry ? item.webkitGetAsEntry() : null;
   if (wk && wk.isDirectory) {
-    return withDiscardCheck(async () => {
-      try {
-        const map = new Map();
-        const reader = wk.createReader();
-        const readAll = () => new Promise((res, rej) => reader.readEntries(res, rej));
-        let batch;
-        while ((batch = await readAll()).length) {
-          for (const ch of batch) await readEntryTree(ch, '', map);
-        }
-        const {doc: assembled, entry, count} = assembleFolder(map, wk.name);
-        fileHandle = null; dirHandle = null; dirEntry = entry; dirStamps = '';
-        loadDoc(assembled);
-        toast(`已导入文件夹 ${wk.name}（合并 ${count} 个 JSON）`);
-      } catch (err) { toast('导入文件夹失败：' + err.message, true); }
-    });
+    try {
+      const map = new Map();
+      const reader = wk.createReader();
+      const readAll = () => new Promise((res, rej) => reader.readEntries(res, rej));
+      let batch;
+      while ((batch = await readAll()).length) {
+        for (const ch of batch) await readEntryTree(ch, '', map);
+      }
+      const {doc: assembled, entry, count} = assembleFolder(map, wk.name);
+      const d = normalize(assembled);
+      await createLibraryFromDoc(d, {name: d.meta.title || wk.name, dirEntry: entry});
+      toast(`已导入文件夹 ${wk.name}（合并 ${count} 个 JSON · 已保存为新知识库）`);
+    } catch (err) { toast('导入文件夹失败：' + err.message, true); }
+    return;
   }
   const file = e.dataTransfer.files[0]; if (!file) return;
   loadFile(file, h && h.kind === 'file' ? h : null);
@@ -4984,7 +5866,7 @@ const cpSession = {
   set(k, v){ try { sessionStorage.setItem(k, v); } catch {} },
   remove(k){ try { sessionStorage.removeItem(k); } catch {} }
 };
-const cpState = { open: false, settingsOpen: false, contextOpen: false, contextMode: 'auto', branchId: null, context: null, docSig: '', streaming: false, stopRequested: false, timedOut: false, controller: null, timer: 0, orbState: 'idle', orbTimer: 0, config: {baseUrl: '', model: ''}, messages: [], proposalMode: false, updateMode: false, proposalOpen: false, confirmOpen: false, write: null, writeSeq: 0, paintRaf: 0, paintTarget: null };
+const cpState = { gen: 0, open: false, settingsOpen: false, contextOpen: false, contextMode: 'auto', branchId: null, context: null, docSig: '', streaming: false, stopRequested: false, timedOut: false, controller: null, timer: 0, orbState: 'idle', orbTimer: 0, config: {baseUrl: '', model: ''}, messages: [], proposalMode: false, updateMode: false, proposalOpen: false, confirmOpen: false, write: null, writeSeq: 0, paintRaf: 0, paintTarget: null };
 /* ---------- 服务商头像：本地内联 SVG，优先按 Base URL 识别，可手动覆盖 ---------- */
 const CP_GENERIC_PROVIDER = 'generic';
 const CP_CUSTOM_PROVIDER = 'custom';
@@ -7130,6 +8012,8 @@ function cpExecuteUpdateBatch(){
       hasTags: Object.prototype.hasOwnProperty.call(n, 'tags'), tags: Array.isArray(n.tags) ? n.tags.slice() : n.tags
     });
   }
+  snapAutoCurrent('before-copilot-write');
+  snapMuted = true;
   batch.applying = true;
   let mutated = false;
   try {
@@ -7157,11 +8041,13 @@ function cpExecuteUpdateBatch(){
       try { render(); } catch {}
     }
     batch.applying = false;
+    snapMuted = false;
     cpDrawConfirmView(); cpSyncProposalControls();
     toast('写入节点更新失败，已回滚且未修改知识库：' + cpRedact((err && err.message) || '未知错误'), true);
     return;
   } finally {
     batch.applying = false;
+    snapMuted = false;
   }
   const count = planned.length;
   const lastId = planned[planned.length - 1].fields.targetId;
@@ -7176,6 +8062,7 @@ function cpExecuteUpdateBatch(){
   } catch {}
   cpSyncContextUI();
   cpAppendSystemNotice('已写入 ' + count + ' 项节点更新变更（原子提交） · 整批更新作为一条历史记录，可一次撤销或重做；未接受的提案未执行。');
+  snapAutoCurrent('after-copilot-write');
   toast('已写入 ' + count + ' 项节点更新变更');
   if (cpState.open && window.innerWidth > 820) { try { cpInput.focus(); } catch {} }
 }
@@ -7212,10 +8099,12 @@ function cpExecuteProposalBatch(){
     planned.push(fields);
   }
   if (!planned.length) return;
+  if (editing) commitEdit();
+  snapAutoCurrent('before-copilot-write');
+  snapMuted = true;
   batch.applying = true;
   const created = [];
   try {
-    if (editing) commitEdit();
     const anchors = new Map();
     for (const p of planned) {
       const opts = {text: p.title, silent: true};
@@ -7236,6 +8125,7 @@ function cpExecuteProposalBatch(){
     }
   } finally {
     batch.applying = false;
+    snapMuted = false;
   }
   if (!created.length) { toast('没有写入任何变更', true); return; }
   const count = created.length;
@@ -7250,6 +8140,7 @@ function cpExecuteProposalBatch(){
   } catch {}
   cpSyncContextUI();
   cpAppendSystemNotice('已写入 ' + count + ' 项新增节点变更 · 每项独立进入撤销历史，可单独撤销或重做；未接受的提案未执行。');
+  snapAutoCurrent('after-copilot-write');
   toast('已写入 ' + count + ' 项新增节点变更');
   if (cpState.open && window.innerWidth > 820) { try { cpInput.focus(); } catch {} }
 }
@@ -7473,8 +8364,39 @@ function cpStopGeneration(){
   cpState.stopRequested = true;
   try { if (cpState.controller) cpState.controller.abort(); } catch {}
 }
+// 切换 / 新建 / 替换知识库时重置对话与提案状态；保留面板开合、模型配置与当前标签页 API Key
+function cpResetForLibrary(){
+  cpState.gen++;
+  try { if (cpState.controller) cpState.controller.abort(); } catch {}
+  cpClearTimeout();
+  cpCancelScheduledPaint();
+  if (cpState.orbTimer) { clearTimeout(cpState.orbTimer); cpState.orbTimer = 0; }
+  cpState.streaming = false; cpState.stopRequested = false; cpState.timedOut = false; cpState.controller = null;
+  cpState.messages = [];
+  for (const child of [...cpMessages.children]) { if (child !== cpEmpty) child.remove(); }
+  cpEmpty.hidden = false;
+  cpState.write = null; cpState.writeSeq = 0;
+  cpState.proposalOpen = false; cpState.confirmOpen = false;
+  cpState.proposalMode = false; cpState.updateMode = false;
+  cpState.settingsOpen = false; cpState.contextOpen = false;
+  cpState.contextMode = 'auto'; cpState.branchId = null; cpState.context = null; cpState.docSig = '';
+  if (cpSettingsMsg) cpSettingsMsg.textContent = '';
+  cpApiKey.type = 'password';
+  cpKeyToggle.textContent = '显示';
+  cpKeyToggle.setAttribute('aria-pressed', 'false');
+  cpKeyToggle.setAttribute('aria-label', '显示 API Key');
+  cpSetOrbState('idle');
+  cpSyncViews();
+  cpSyncProposalModeUI();
+  cpSyncProposalControls();
+  cpSyncModelLabel();
+  cpUpdateComposer();
+  cpState.docSig = cpDocSignature();
+  cpSyncContextUI();
+}
 async function cpRequestAssistant(presetCtx, opts){
   if (!cpConfigured()) { cpShowSettings('请先填写 Base URL、API Key 与 Model 后再开始对话。'); return; }
+  const gen = ++cpState.gen;
   const proposalReq = !!(opts && opts.proposal);
   const updateReq = proposalReq && !!(opts && opts.update);
   const ctx = presetCtx || cpBuildContext();
@@ -7502,6 +8424,7 @@ async function cpRequestAssistant(presetCtx, opts){
       body: JSON.stringify({model: cpState.config.model, messages, stream: true}),
       signal: ctrl.signal
     });
+    if (gen !== cpState.gen) { try { await res.body.cancel(); } catch {} return; }
     cpArmTimeout(ctrl);
     if (res.type === 'opaque') throw new Error('浏览器返回了不透明响应（opaque）：当前请求不是可读的 CORS 直连响应，MindCanvas 不会把不透明响应当作成功。');
     if (!res.ok) {
@@ -7568,16 +8491,19 @@ async function cpRequestAssistant(presetCtx, opts){
     };
     while (!doneMarker) {
       const {value, done: finished} = await reader.read();
+      if (gen !== cpState.gen) { try { await reader.cancel(); } catch {} return; }
       if (finished) { eof = true; break; }
       cpArmTimeout(ctrl);
       buf += decoder.decode(value, {stream: true});
       if (drain()) break;
     }
+    if (gen !== cpState.gen) return;
     if (eof && !doneMarker) {
       buf += decoder.decode();
       if (buf.trim() && processBlock(buf)) doneMarker = true;
     }
     if (doneMarker) { try { await reader.cancel(); } catch {} }
+    if (gen !== cpState.gen) return;
     if (!doneMarker) throw new Error('流式响应意外中断：未收到 [DONE] 结束标记。');
     if (proposalReq) {
       if (!proposalRaw.trim()) throw new Error('服务返回了空响应。');
@@ -7613,6 +8539,7 @@ async function cpRequestAssistant(presetCtx, opts){
       cpSetOrbState('idle');
     }
   } catch (err) {
+    if (gen !== cpState.gen) return;
     assistant.streaming = false;
     if (cpState.stopRequested) {
       assistant.stopped = true; assistant.meta = '已停止生成';
@@ -7637,15 +8564,17 @@ async function cpRequestAssistant(presetCtx, opts){
       cpSetOrbState('error');
     }
   } finally {
-    cpClearTimeout();
-    cpCancelScheduledPaint();
-    if (cpState.controller === ctrl) cpState.controller = null;
-    cpState.streaming = false; cpState.stopRequested = false; cpState.timedOut = false;
-    cpUpdateComposer();
-    if (cpState.open && window.innerWidth > 820 && !cpState.settingsOpen && !cpState.contextOpen && !cpState.proposalOpen && !cpState.confirmOpen) {
-      const ae = document.activeElement;
-      const inPanelOrBody = !ae || ae === document.body || (cpPanel && cpPanel.contains(ae));
-      if (inPanelOrBody) { try { cpInput.focus({preventScroll: true}); } catch { try { cpInput.focus(); } catch {} } }
+    if (gen === cpState.gen) {
+      cpClearTimeout();
+      cpCancelScheduledPaint();
+      if (cpState.controller === ctrl) cpState.controller = null;
+      cpState.streaming = false; cpState.stopRequested = false; cpState.timedOut = false;
+      cpUpdateComposer();
+      if (cpState.open && window.innerWidth > 820 && !cpState.settingsOpen && !cpState.contextOpen && !cpState.proposalOpen && !cpState.confirmOpen) {
+        const ae = document.activeElement;
+        const inPanelOrBody = !ae || ae === document.body || (cpPanel && cpPanel.contains(ae));
+        if (inPanelOrBody) { try { cpInput.focus({preventScroll: true}); } catch { try { cpInput.focus(); } catch {} } }
+      }
     }
   }
 }
@@ -7928,6 +8857,7 @@ function openMoreMenu(e){
     {label: '删除节点', key: 'Del', disabled: multiSel.size > 1 ? false : (!sel || sel === doc.root.id), run: () => selRel ? removeRel() : multiSel.size > 1 ? batchDeleteConfirm() : removeNode()},
     {label: '撤销', key: MOD + 'Z', disabled: hIndex <= 0, run: undo},
     {label: '重做', key: MOD + 'Y', disabled: hIndex >= history.length - 1, run: redo}, '-',
+    {label: '知识库管理…', run: openLibManager},
     {label: '切换布局…', run: () => openLayoutPicker($('[data-act="more"]'))},
     {label: '展开全部', run: () => setAll(false)},
     {label: '折叠全部', run: () => setAll(true)},
@@ -7955,6 +8885,8 @@ function handleEscape(){
   if (!$('#importModal').hidden) { cancelDocImport(); return true; }
   if (!$('#modal').hidden) { if (modalClose) modalClose(); return true; }
   if (!$('#moveModal').hidden) { closeMoveModal(); return true; }
+  if (!jsonImportModalEl.hidden) { closeJsonImportChoice(true); return true; }
+  if (!libModalEl.hidden) { libCloseManager(); return true; }
   if (!$('#help').hidden) { $('#help').hidden = true; return true; }
   if (!ins.hidden) { closeInspector(); return true; }
   if (!menu.hidden) { hideMenu(); return true; }
@@ -8011,7 +8943,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (k === 'Escape') { if (handleEscape()) e.preventDefault(); return; }
-  if (!$('#importModal').hidden) return;
+  if (!$('#importModal').hidden || !$('#modal').hidden || !$('#moveModal').hidden || !jsonImportModalEl.hidden || !libModalEl.hidden) return;
   if (isTyping() || e.isComposing) return;
   if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); if (selRel) removeRel(); else if (multiSel.size > 1) batchDeleteConfirm(); else if (sel) removeNode(); return; }
   if (!sel) { if (k.startsWith('Arrow')) { e.preventDefault(); const rid = layoutRoot().n.id; select(rid); reveal(rid); } return; }
@@ -8042,7 +8974,8 @@ window.MindCanvas = {
   exportHTML: () => buildExportHTML(),
   select: id => { id = String(id); if (info.has(id)) { ensureVisible(id); select(id); centerOn(id); } },
   focus: id => { if (id == null) { exitFocus(); return; } id = String(id); if (info.has(id)) { ensureVisible(id); enterFocus(id); } },
-  exitFocus, toggleOutline: force => toggleOutline(force), stepReader
+  exitFocus, toggleOutline: force => toggleOutline(force), stepReader,
+  versions: snapVersionsApi
 };
 window.addEventListener('message', e => {
   const m = e.data; if (!m || typeof m !== 'object') return;
@@ -8069,15 +9002,31 @@ let initial = null;
 try { const d = JSON.parse($('#mindcanvas-data').textContent || '{}'); if (d && d.root) initial = d; } catch {}
 const hasEmbedded = !!initial;
 const src = new URLSearchParams(location.search).get('src');
-if (!initial && !src) { try { const a = store.get(AUTOSAVE); if (a) initial = JSON.parse(a); } catch {} }
 try { loadDoc(initial || SAMPLE, {keepDraft: true}); } catch { loadDoc(SAMPLE); }
 if (hasEmbedded) {
   const st = docStats(doc);
   if (!initial.viewLocked && (st.nodes > 25 || st.noteChars > 4000) && !hasViewFlags(doc)) applySmartView();
-  offerDraftRecovery();
 }
-if (src && !hasEmbedded)
-  fetch(src).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(t => loadDoc(t)).catch(() => toast('无法加载 ' + src, true));
+libBootPromise = libBoot().catch(() => {
+  libFallback = true; libReady = true;
+  return {fallback: true, defaultId: null, migratedActive: null};
+});
+if (hasEmbedded) {
+  libBootPromise.then(() => {
+    // 成功迁移到 IndexedDB 后旧键已被移除；仅回退模式或迁移写入失败时保留草稿恢复条。
+    try { offerDraftRecovery(); } catch {}
+  });
+}
+if (src && !hasEmbedded) {
+  libBootPromise.then(async () => {
+    try {
+      const r = await fetch(src); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const t = await r.text();
+      const d = normalize(t);
+      await createLibraryFromDoc(d, {name: d.meta.title || '外部 JSON'});
+    } catch { toast('无法加载 ' + src, true); }
+  });
+}
 })();
 </script>
 </body>

@@ -28,6 +28,23 @@ MindCanvas 采用轻量化的原生 Web 技术构建，支持本地运行、离�
 - 支持分支折叠、聚焦、搜索和大纲导航。
 - 支持 Markdown、代码块、表格、链接和数学公式。
 
+### 🗂️ 多知识库与导入保护
+
+- 使用 IndexedDB 独立保存多个知识库，每个知识库拥有独立的 ID、名称、文档数据和创建/更新时间。
+- 通过「文件 → 知识库管理…」（移动端位于「更多」菜单）新建、切换、重命名或删除知识库；最后一个知识库不可删除。
+- 每个知识库在切换时保存并恢复自己的文档、脏状态与本次会话内的撤销/重做历史；刷新页面后恢复当前知识库，撤销/重做历史重置。
+- 导入 PDF、DOCX、Markdown、TXT、OPML、XML 或文件夹时默认创建新知识库，不会覆盖或丢弃当前知识库。
+- 导入 MindCanvas JSON 时可选择「创建新知识库」（默认）或「替换当前知识库」；替换前会再次确认，取消则当前知识库保持不变。
+- 自动兼容迁移旧版 `mindcanvas.draft.v1` 和 `mindcanvas.autosave` 数据；仅在 IndexedDB 迁移写入成功后移除旧键，失败时保留旧数据并继续使用本地回退存储。
+
+### 🕘 自动快照与持久化版本
+
+- 每个知识库拥有独立的历史版本快照，严格按 `libraryId` 隔离；删除知识库时只清理该库快照，不影响其他知识库。
+- 在导入前后、重要编辑前、保存后以及 Copilot 写入批次前后自动创建快照；可通过「文件 → 创建版本快照…」（移动端位于「更多」菜单）手动创建版本，记录名称、创建时间、来源与完整文档。
+- 自动快照与同一知识库的最新快照按内容去重，内容相同则跳过写入；每个知识库最多保留 20 条自动快照，超出时清理最旧的自动快照。手动版本不参与自动清理。
+- 快照读取或写入失败不会影响当前编辑、自动保存、撤销/重做或 Copilot 行为。
+- 预留 `MindCanvas.versions` 接口：`list(libraryId?)`、`get(id, libraryId?)`、`create(name, opts?)`、`flush()`；当前仅提供基础快照存储与手动创建入口，完整的版本列表、对比和恢复 UI 尚未实现。
+
 ### 📖 知识阅读与探索
 
 - 阅读面板：集中查看节点正文、标签、链接和子节点。
@@ -79,10 +96,15 @@ Copilot 当前仅支持新增子节点和同级节点，不允许 AI 自行编�
 
 MindCanvas 强调本地数据自主权。
 
+- 多个知识库分别保存在浏览器本地 IndexedDB 数据库 `mindcanvas-libraries` 中；每个知识库记录包含独立 ID、名称、文档数据和时间戳。
+- 历史版本快照保存在同一 IndexedDB 数据库（版本 2）的 `snapshots` 对象仓库中，以 `libraryId` 索引隔离；升级保留原有 v1 知识库数据。
+- 浏览器不支持或无法使用 IndexedDB 时，知识库回退到 `localStorage` 的 `mindcanvas.libraries.fallback.v1`，快照回退到 `mindcanvas.snapshots.fallback.v1`，并保留旧版草稿键与草稿恢复提示。
+- 旧版 `mindcanvas.draft.v1`、`mindcanvas.autosave` 会迁移为独立知识库；只有 IndexedDB 写入成功后才清理旧键。
+- 切换知识库会清空 Copilot 当前对话、引用与待审核提案，并中止尚未完成的流式请求；Copilot 只读取当前知识库的上下文。
 - 知识库支持本地编辑、导入和导出。
 - 基础知识整理和阅读不需要联网。
 - 使用 Copilot 时，相关知识上下文会随请求发送到用户配置的模型服务商。
-- API Key 默认保存在当前浏览器标签页的会话存储中。
+- API Key 默认保存在当前浏览器标签页的会话存储中，不会写入知识库、导出内容或日志。
 - Base URL 和模型配置保存在本地浏览器存储中。
 - 自定义服务商品牌信息保存在本地 Copilot 配置中，不会写入知识库。
 - 不会强制将知识库上传到 MindCanvas 自有服务器。
@@ -95,9 +117,11 @@ MindCanvas 支持多种知识数据交换方式。
 
 | 类型 | 格式 |
 |---|---|
-| 导入 | MindCanvas JSON |
+| 导入 | MindCanvas JSON（默认新建知识库，可选替换当前知识库并二次确认） |
+| 导入 | PDF / DOCX |
 | 导入 | OPML / XML |
-| 导入 | Markdown 大纲 |
+| 导入 | Markdown / TXT 大纲 |
+| 导入 | 文件夹（合并 `.json` 拆分文件，默认新建知识库） |
 | 导出 | 自包含 HTML |
 | 导出 | MindCanvas JSON |
 | 导出 | Markdown 全文 |
@@ -105,7 +129,7 @@ MindCanvas 支持多种知识数据交换方式。
 | 导出 | OPML |
 | 图像导出 | PNG / SVG |
 
-导出的自包含 HTML 可以独立打开和继续使用。
+除 JSON 明确选择「替换当前知识库」并完成二次确认外，所有导入都会创建新的知识库，不会修改或覆盖当前知识库。导出的自包含 HTML 可以独立打开和继续使用。
 
 ## 🛠️ 技术架构
 
@@ -116,7 +140,8 @@ MindCanvas 采用轻量化原生 Web 技术实现。
 | HTML / CSS | 页面结构与界面样式 |
 | JavaScript | 核心交互与业务逻辑 |
 | SVG | 知识画布与图形渲染 |
-| JSON | 知识数据存储 |
+| JSON | 知识数据格式 |
+| IndexedDB | 本地多知识库与版本快照存储（不可用时回退 `localStorage`） |
 | KaTeX | 数学公式渲染 |
 | SSE | AI 流式响应 |
 | Python | 构建工具与自动化测试 |
@@ -149,13 +174,19 @@ python -m pip install playwright
 在项目根目录执行：
 
 ```bash
+python -X utf8 tools/build.py --check
+python -X utf8 tools/build_katex.py --check
 python -X utf8 tests/validate_data.py
 python -X utf8 tests/smoke.py
 python -X utf8 tests/multiselect.py
 python -X utf8 tests/layouts.py
+python -X utf8 tests/import_documents.py
+python -X utf8 tests/libraries.py
+python -X utf8 tests/snapshots.py
 python -X utf8 tests/copilot.py
 python -X utf8 tests/copilot_context.py
 python -X utf8 tests/copilot_write.py
+python -X utf8 tests/copilot_update.py
 ```
 
 Copilot 常规自动化测试使用本地 Mock OpenAI 兼容服务，不等同于真实第三方模型 API 验收。

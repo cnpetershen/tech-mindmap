@@ -1724,6 +1724,9 @@ def main() -> int:
             # Final confirmation executes the write.
             msg_count_before_apply = len(messages(page))
             notices_before_apply = len(notices(page))
+            versions_before_apply = page.evaluate(
+                "async () => { await MindCanvas.versions.flush(); return (await MindCanvas.versions.list()).length; }"
+            )
             page.locator("#cpConfirmApply").click()
             page.wait_for_timeout(360)
             after = data(page)
@@ -1764,6 +1767,22 @@ def main() -> int:
                 (len(messages(page)), msg_count_before_apply, [(x["role"], x["bubble"][:20]) for x in messages(page)][-2:]),
             )
             final = data(page)
+            wversions = page.evaluate(
+                """async () => {
+                    await MindCanvas.versions.flush();
+                    const list = await MindCanvas.versions.list();
+                    const before = list[1] && list[1].source === 'before-copilot-write' ? await MindCanvas.versions.get(list[1].id) : null;
+                    const after = list[0] && list[0].source === 'after-copilot-write' ? await MindCanvas.versions.get(list[0].id) : null;
+                    return {count: list.length, sources: list.slice(0, 3).map(x => x.source), beforeDoc: before && before.doc, afterDoc: after && after.doc};
+                }"""
+            )
+            check(
+                "confirmed add batch records one before/after Copilot snapshot pair without per-item before-edit snapshots",
+                wversions["count"] == versions_before_apply + 2
+                and wversions["sources"][:2] == ["after-copilot-write", "before-copilot-write"]
+                and wversions["beforeDoc"] == orig and wversions["afterDoc"] == final,
+                {"before": versions_before_apply, "after": wversions["count"], "sources": wversions["sources"]},
+            )
 
             # Undo / redo the two written items independently.
             undo_once(page)

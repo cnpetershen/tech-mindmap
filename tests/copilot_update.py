@@ -937,6 +937,9 @@ def main() -> int:
                 cs,
             )
             msg_before_title_apply = len(messages(page))
+            versions_before_title_apply = page.evaluate(
+                "async () => { await MindCanvas.versions.flush(); return (await MindCanvas.versions.list()).length; }"
+            )
             page.locator("#cpConfirmApply").click()
             page.wait_for_timeout(360)
             after_title = data(page)
@@ -961,6 +964,22 @@ def main() -> int:
                 and ns[-1] == "已写入 1 项节点更新变更（原子提交） · 整批更新作为一条历史记录，可一次撤销或重做；未接受的提案未执行。"
                 and s["sel"] == "a" and s["dirty"] is True and len(messages(page)) == msg_before_title_apply,
                 (st, s, ns),
+            )
+            uversions = page.evaluate(
+                """async () => {
+                    await MindCanvas.versions.flush();
+                    const list = await MindCanvas.versions.list();
+                    const before = list[1] && list[1].source === 'before-copilot-write' ? await MindCanvas.versions.get(list[1].id) : null;
+                    const after = list[0] && list[0].source === 'after-copilot-write' ? await MindCanvas.versions.get(list[0].id) : null;
+                    return {count: list.length, sources: list.slice(0, 3).map(x => x.source), beforeDoc: before && before.doc, afterDoc: after && after.doc};
+                }"""
+            )
+            check(
+                "confirmed update batch records one before/after Copilot snapshot pair with atomic full documents",
+                uversions["count"] == versions_before_title_apply + 2
+                and uversions["sources"][:2] == ["after-copilot-write", "before-copilot-write"]
+                and uversions["beforeDoc"] == orig and uversions["afterDoc"] == after_title,
+                {"before": versions_before_title_apply, "after": uversions["count"], "sources": uversions["sources"]},
             )
             undo_once(page)
             check("one undo reverts the title update exactly to the original document and clean state",
@@ -1887,7 +1906,11 @@ def main() -> int:
             page.wait_for_timeout(120)
 
             # 6i. Commit failure rolls back all mutations and records no history.
-            orig_rb = load_fixture(page)
+            # Change node c so the clean loaded document differs from the latest
+            # auto snapshot (the fixture), ensuring a fresh pre-write snapshot.
+            rb_doc = json.loads(json.dumps(FIXTURE))
+            find_node(rb_doc, "c")["note"] = "节点C 回滚测试状态"
+            orig_rb = load_fixture(page, rb_doc)
             start_update(page, "rollback", [
                 update_item("a", ["title"], {"title": "节点A"}, {"title": "回滚标题A"}, "r1"),
                 update_item("b", ["note"], {"note": ""}, {"note": "回滚备注B"}, "r2"),
@@ -1897,6 +1920,10 @@ def main() -> int:
             page.locator("#cpProposalNext").click()
             page.wait_for_timeout(140)
             notices_before_rb = len(notices(page))
+            versions_before_rb = page.evaluate(
+                "async () => { await MindCanvas.versions.flush(); return await MindCanvas.versions.list(); }"
+            )
+            versions_before_rb_ids = {v["id"] for v in versions_before_rb}
             rb = page.evaluate(
                 """() => {
                     const orig = JSON.stringify;
@@ -1920,6 +1947,24 @@ def main() -> int:
                 and cs_after_rb["applyDisabled"] is False and cs_after_rb["applyText"] == "确认写入（2 项）",
                 (after_rb == orig_rb, rb, state(page), cs_after_rb),
             )
+            rb_versions_fail = page.evaluate(
+                """async (beforeIds) => {
+                    await MindCanvas.versions.flush();
+                    const list = await MindCanvas.versions.list();
+                    const beforeSet = new Set(beforeIds);
+                    const added = list.filter(x => !beforeSet.has(x.id));
+                    const head = list[0] || null;
+                    const full = head && head.source === 'before-copilot-write' ? await MindCanvas.versions.get(head.id) : null;
+                    return {added: added.map(x => x.source), headSource: head && head.source, headDoc: full && full.doc};
+                }""",
+                list(versions_before_rb_ids),
+            )
+            check(
+                "failed Copilot write keeps snapshot history intact and records no before/after write snapshot",
+                rb_versions_fail["added"] == []
+                and rb_versions_fail["headSource"] == (versions_before_rb[0]["source"] if versions_before_rb else None),
+                {"added": rb_versions_fail["added"], "head": rb_versions_fail["headSource"]},
+            )
             page.locator("#cpConfirmApply").click()
             page.wait_for_timeout(360)
             after_rb_ok = data(page)
@@ -1929,6 +1974,28 @@ def main() -> int:
                 and len(notices(page)) == notices_before_rb + 1
                 and "已写入 2 项节点更新变更" in notices(page)[-1],
                 (find_node(after_rb_ok, "a"), find_node(after_rb_ok, "b")),
+            )
+            rb_versions_ok = page.evaluate(
+                """async (beforeIds) => {
+                    await MindCanvas.versions.flush();
+                    const list = await MindCanvas.versions.list();
+                    const beforeSet = new Set(beforeIds);
+                    const added = [];
+                    for (const s of list.filter(x => !beforeSet.has(x.id))) {
+                        const full = await MindCanvas.versions.get(s.id);
+                        added.push({source: s.source, doc: full && full.doc});
+                    }
+                    return {head: list[0] && list[0].source, added};
+                }""",
+                list(versions_before_rb_ids),
+            )
+            check(
+                "successful retry after rollback keeps the pre-write snapshot and records an after-write snapshot for the written document",
+                rb_versions_ok["head"] == "after-copilot-write"
+                and [x["source"] for x in rb_versions_ok["added"]] == ["after-copilot-write", "before-copilot-write"]
+                and rb_versions_ok["added"][1]["doc"] == orig_rb
+                and rb_versions_ok["added"][0]["doc"] == after_rb_ok,
+                {"head": rb_versions_ok["head"], "added": [x["source"] for x in rb_versions_ok["added"]]},
             )
             undo_once(page)
             check("single undo after rollback+apply restores the original document", data(page) == orig_rb and state(page)["dirty"] is False, state(page))

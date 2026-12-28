@@ -763,8 +763,24 @@ def main() -> int:
         page.locator("#fileInput").set_input_files(
             {"name": "regression.mindmap.json", "mimeType": "application/json", "buffer": json.dumps(json_doc, ensure_ascii=False).encode("utf-8")}
         )
+        page.wait_for_function("() => !document.getElementById('jsonImportModal').hidden", timeout=5000)
+        json_choice = page.evaluate(
+            """() => ({
+                title: document.getElementById('jsonImportTitle').textContent,
+                desc: document.getElementById('jsonImportDesc').textContent,
+                newChecked: document.getElementById('jsonImportNew').checked,
+                replaceChecked: document.getElementById('jsonImportReplace').checked
+            })"""
+        )
+        check(
+            "JSON import opens choice modal with new-library selected by default",
+            json_choice["newChecked"] and not json_choice["replaceChecked"] and "regression.mindmap.json" in json_choice["desc"],
+            json_choice,
+        )
+        page.locator("#jsonImportOk").click()
         wait_toast(page, "已打开 regression.mindmap.json", err=False)
         page.wait_for_timeout(250)
+        check("JSON new-library import closes choice modal", page.evaluate("() => document.getElementById('jsonImportModal').hidden"))
         jd = page.evaluate("() => MindCanvas.getData()")
         j_child = find_node(jd, "JSON 子节点") or {}
         check(
