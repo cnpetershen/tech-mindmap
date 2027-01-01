@@ -118,7 +118,7 @@ button,input,textarea{font:inherit;color:inherit}
 #moveModal select{width:100%;border:1px solid var(--border);background:var(--card);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--text);outline:none;margin-bottom:14px;font-family:var(--font)}
 #moveModal select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--hover)}
 /* ---------- 知识库管理 / JSON 导入选择 ---------- */
-#libModal,#jsonImportModal{position:fixed;inset:0;background:rgba(10,12,20,.45);z-index:79;display:grid;place-items:center;padding:16px}
+#libModal,#jsonImportModal,#verModal{position:fixed;inset:0;background:rgba(10,12,20,.45);z-index:79;display:grid;place-items:center;padding:16px}
 #libModal .lib-card{position:static;width:min(680px,94vw);max-height:min(86vh,720px);padding:0;display:flex;flex-direction:column;overflow:hidden;border-radius:18px}
 .lib-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--border);flex:none}
 .lib-head h3{margin:0;font-size:15px;line-height:1.4}
@@ -161,9 +161,65 @@ button,input,textarea{font:inherit;color:inherit}
 #jsonImportModal .mbtns{display:flex;justify-content:flex-end;gap:8px}
 #jsonImportModal .mbtns button{border:1px solid var(--border);background:var(--card);border-radius:8px;padding:6px 14px;font-size:13px;cursor:pointer}
 #jsonImportModal .mbtns button.pri{background:var(--accent);color:#fff;border-color:transparent}
+/* ---------- 版本历史 / 对比 / 恢复 ---------- */
+#verModal .ver-card{position:static;width:min(880px,95vw);max-height:min(88vh,760px);padding:0;display:flex;flex-direction:column;overflow:hidden;border-radius:18px}
+#verModal.ver-busy .ver-card{pointer-events:none;opacity:.86}
+.ver-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(210px,270px) minmax(0,1fr);overflow:hidden}
+.ver-list-pane{min-width:0;min-height:0;border-right:1px solid var(--border);display:flex;flex-direction:column;background:color-mix(in srgb,var(--bg) 22%,transparent)}
+.ver-list{flex:1;min-height:0;overflow:auto;padding:8px 9px;overscroll-behavior:contain;display:flex;flex-direction:column;gap:5px}
+.ver-item{width:100%;border:1px solid transparent;background:none;color:var(--text);text-align:left;border-radius:11px;padding:9px 10px;cursor:pointer;font-family:var(--font);display:flex;flex-direction:column;gap:4px;min-width:0}
+.ver-item:hover{background:var(--hover)}
+.ver-item.active{border-color:color-mix(in srgb,var(--accent) 34%,var(--border));background:color-mix(in srgb,var(--accent) 8%,var(--card))}
+.ver-item-name{font-size:13px;font-weight:650;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ver-item.active .ver-item-name{color:var(--accent)}
+.ver-item-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:10.5px;color:var(--text-2);line-height:1.35;min-width:0}
+.ver-kind{font-size:9.5px;font-weight:700;border-radius:99px;padding:1px 6px;background:var(--hover);color:var(--text-2);flex:none}
+.ver-kind.manual{color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent)}
+.ver-time{white-space:nowrap}
+.ver-detail{min-width:0;min-height:0;overflow:auto;padding:14px 16px 16px;overscroll-behavior:contain;display:flex;flex-direction:column;gap:11px}
+.ver-detail-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ver-detail-info{min-width:0;flex:1}
+.ver-detail-title{margin:0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.ver-detail-sub{margin:4px 0 0;font-size:11.5px;line-height:1.5;color:var(--text-2);overflow-wrap:anywhere}
+.ver-restore{flex:none;border:1px solid color-mix(in srgb,var(--accent) 50%,var(--border));background:color-mix(in srgb,var(--accent) 12%,var(--card));color:var(--accent);border-radius:8px;padding:7px 11px;font-size:12px;font-weight:650;cursor:pointer;font-family:var(--font);white-space:nowrap}
+.ver-restore:hover{background:var(--accent);color:#fff;border-color:transparent}
+.ver-restore:disabled{opacity:.42;cursor:not-allowed;pointer-events:none}
+.ver-readonly{align-self:flex-start;font-size:10.5px;line-height:1.5;color:var(--text-2);background:var(--hover);border-radius:99px;padding:2px 8px}
+.ver-summary{display:flex;flex-wrap:wrap;gap:6px}
+.ver-chip{font-size:11px;line-height:1.4;padding:3px 8px;border-radius:99px;background:var(--hover);color:var(--text-2);border:1px solid transparent;overflow-wrap:anywhere}
+.ver-chip.same,.ver-chip.add{color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,transparent)}
+.ver-chip.del{color:#c2410c;background:color-mix(in srgb,#f97316 13%,transparent)}
+[data-theme=dark] .ver-chip.del{color:#fdba74}
+.ver-chip.mod{color:#a16207;background:color-mix(in srgb,#f59e0b 15%,transparent)}
+[data-theme=dark] .ver-chip.mod{color:#fcd34d}
+.ver-empty{padding:30px 16px;text-align:center;font-size:12.5px;line-height:1.7;color:var(--text-2);white-space:pre-line}
+.ver-loading{padding:28px 16px;text-align:center;font-size:12.5px;color:var(--text-2)}
+.ver-section{border:1px solid var(--border);border-radius:11px;padding:10px 12px;background:color-mix(in srgb,var(--card) 78%,transparent);min-width:0}
+.ver-section h4{margin:0 0 7px;font-size:12px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ver-sec-count{font-size:10.5px;font-weight:650;color:var(--text-2);background:var(--hover);padding:1px 6px;border-radius:99px}
+.ver-changes{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ver-change{border-radius:8px;background:color-mix(in srgb,var(--bg) 42%,transparent);padding:7px 9px;font-size:11.5px;line-height:1.5;min-width:0}
+.ver-change-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:3px;min-width:0}
+.ver-node-title{font-weight:650;color:var(--text);overflow-wrap:anywhere}
+.ver-node-id{font-size:10px;color:var(--text-2);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.ver-path{font-size:10.5px;color:var(--text-2);overflow-wrap:anywhere;margin-top:2px}
+.ver-field{display:grid;grid-template-columns:60px minmax(0,1fr);gap:6px;padding:2px 0;min-width:0}
+.ver-field-label{font-size:10.5px;font-weight:650;color:var(--text-2);line-height:1.55;overflow-wrap:anywhere}
+.ver-field-val{min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px;overflow-wrap:anywhere;word-break:break-word;white-space:pre-wrap}
+.ver-before{color:var(--text-2);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--text-2) 55%,transparent)}
+.ver-arrow{color:var(--text-2);font-size:10px;flex:none}
+.ver-after{color:var(--text)}
+.ver-more{font-size:10.5px;color:var(--text-2);padding:2px 4px}
+.ver-foot .ver-note{font-size:10.5px;line-height:1.4;color:var(--text-2)}
 @media(max-width:600px){
-  #libModal,#jsonImportModal{padding:10px}
+  #libModal,#jsonImportModal,#verModal{padding:10px}
   #libModal .lib-card{width:100%;max-height:calc(100vh - 20px);border-radius:16px}
+  #verModal .ver-card{width:100%;max-height:calc(100vh - 20px);border-radius:16px}
+  #verModal .ver-body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+  #verModal .ver-list-pane{border-right:0;border-bottom:1px solid var(--border);max-height:32vh;min-height:88px}
+  #verModal .ver-list{max-height:32vh}
+  #verModal .ver-detail{padding:11px 12px 12px}
+  #verModal .ver-foot .ver-note{display:none}
   .lib-head{padding:14px 14px 10px}
   .lib-list{padding:6px 8px}
   .lib-item{flex-wrap:wrap;align-items:flex-start}
@@ -1115,6 +1171,26 @@ textarea.cp-prop-input{resize:vertical;min-height:42px;max-height:120px}
     </div>
   </div>
 </div>
+<div id="verModal" hidden role="dialog" aria-modal="true" aria-labelledby="verTitle">
+  <div class="ver-card card glass">
+    <div class="lib-head">
+      <div><h3 id="verTitle">版本历史</h3><p id="verMeta">当前知识库的历史版本快照</p></div>
+      <button id="verClose" class="lib-close" type="button" aria-label="关闭版本历史" title="关闭 (Esc)">×</button>
+    </div>
+    <div class="ver-body">
+      <div class="ver-list-pane">
+        <div id="verList" class="ver-list" role="listbox" aria-label="版本快照列表"></div>
+      </div>
+      <div id="verDetail" class="ver-detail" aria-live="polite"></div>
+    </div>
+    <div class="lib-foot ver-foot">
+      <button id="verCreate" type="button" class="pri">＋ 创建版本快照</button>
+      <span class="ver-note">对比只读，不会修改当前文档</span>
+      <span class="lib-spacer"></span>
+      <button id="verCloseBtn" type="button">关闭</button>
+    </div>
+  </div>
+</div>
 <div id="jsonImportModal" hidden role="dialog" aria-modal="true" aria-labelledby="jsonImportTitle">
   <div class="card glass">
     <h4 id="jsonImportTitle">导入 JSON 文件</h4>
@@ -1695,6 +1771,7 @@ function libResetUiForChange(){
   if (outlineOpen) toggleOutline(false);
   if (!ins.hidden || settings.inspector) { settings.inspector = false; saveSettings(); syncInspector(); }
   if (linking) { linking = null; stage.classList.remove('linking'); }
+  if (verModalEl && !verModalEl.hidden) verClose();
   recoverBar.hidden = true; pendingDraft = null;
 }
 function libRestoreRecordIntoView(rec, opts = {}){
@@ -1906,6 +1983,8 @@ const SNAP_SOURCE_LABELS = {
   'after-save': '保存后自动快照',
   'before-copilot-write': 'Copilot 写入前自动快照',
   'after-copilot-write': 'Copilot 写入后自动快照',
+  'before-restore': '恢复前自动快照',
+  'after-restore': '恢复后自动快照',
   'manual': '手动版本'
 };
 let snapWriteChain = Promise.resolve(), snapMuted = false, snapTsLast = 0, snapCounter = 0;
@@ -2091,6 +2170,244 @@ function snapSummary(rec){
     core: rec.core || ''
   };
 }
+/* ---------- P2：只读版本对比（快照 → 当前文档，忽略折叠等视图字段） ---------- */
+function snapCloneValue(v){
+  if (v === undefined) return null;
+  try { return JSON.parse(JSON.stringify(v)); } catch { return null; }
+}
+function snapValueEqual(a, b){ return stableJson(a) === stableJson(b); }
+function snapNodeMap(d){
+  const map = new Map();
+  (function walk(n, parentId, path){
+    if (!n || typeof n !== 'object') return;
+    const id = String(n.id);
+    const label = String(n.text == null ? '' : n.text);
+    const nextPath = path.concat([label]);
+    map.set(id, {n, parentId: parentId == null ? null : String(parentId), path: nextPath});
+    const kids = Array.isArray(n.children) ? n.children : [];
+    for (const c of kids) walk(c, id, nextPath);
+  })(d && d.root, null, []);
+  return map;
+}
+const SNAP_NODE_BASE_FIELDS = new Set(['id', 'text', 'note', 'tags', 'children', 'collapsed', 'noteCollapsed']);
+function snapNodeExtra(n){
+  const out = {};
+  for (const k of Object.keys(n || {}).sort()) {
+    if (SNAP_NODE_BASE_FIELDS.has(k)) continue;
+    const v = n[k];
+    if (v !== undefined) out[k] = snapCloneValue(v);
+  }
+  return out;
+}
+function snapNodeCompare(oldEntry, newEntry){
+  const a = oldEntry.n, b = newEntry.n;
+  const changes = [];
+  const ta = String(a.text == null ? '' : a.text), tb = String(b.text == null ? '' : b.text);
+  if (ta !== tb) changes.push({field: 'text', before: ta, after: tb});
+  const na = String(a.note == null ? '' : a.note), nb = String(b.note == null ? '' : b.note);
+  if (na !== nb) changes.push({field: 'note', before: na, after: nb});
+  const tga = Array.isArray(a.tags) ? a.tags.map(String) : [];
+  const tgb = Array.isArray(b.tags) ? b.tags.map(String) : [];
+  if (!snapValueEqual(tga, tgb)) changes.push({field: 'tags', before: tga, after: tgb});
+  const ea = snapNodeExtra(a), eb = snapNodeExtra(b);
+  const extraKeys = Array.from(new Set(Object.keys(ea).concat(Object.keys(eb)))).sort();
+  for (const k of extraKeys) {
+    const ha = Object.prototype.hasOwnProperty.call(ea, k), hb = Object.prototype.hasOwnProperty.call(eb, k);
+    const va = ha ? ea[k] : null, vb = hb ? eb[k] : null;
+    if (ha !== hb || !snapValueEqual(va, vb)) changes.push({field: k, before: va, after: vb});
+  }
+  const pa = oldEntry.parentId == null ? null : oldEntry.parentId;
+  const pb = newEntry.parentId == null ? null : newEntry.parentId;
+  if (pa !== pb) changes.push({field: 'parent', before: pa, after: pb});
+  return changes;
+}
+function snapRelList(d){
+  return (Array.isArray(d && d.relations) ? d.relations : []).map(r => ({
+    id: String(r && r.id != null ? r.id : ''),
+    from: String(r && r.from != null ? r.from : ''),
+    to: String(r && r.to != null ? r.to : ''),
+    label: r && r.label != null ? String(r.label) : ''
+  }));
+}
+function snapRelView(r, nodeMap){
+  const txt = id => { const e = nodeMap.get(String(id)); return e ? String(e.n.text == null ? '' : e.n.text) : ''; };
+  return {id: r.id, from: r.from, to: r.to, label: r.label, fromText: txt(r.from), toText: txt(r.to)};
+}
+function snapDiffRecord(rec, currentDoc){
+  if (!rec || !rec.doc || !currentDoc) return null;
+  const oldDoc = rec.doc, newDoc = currentDoc;
+  const oldNodes = snapNodeMap(oldDoc), newNodes = snapNodeMap(newDoc);
+  const added = [], removed = [], modified = [];
+  for (const [id, e] of newNodes) {
+    if (!oldNodes.has(id)) {
+      added.push({
+        id, text: String(e.n.text == null ? '' : e.n.text), parentId: e.parentId,
+        path: e.path.slice(), depth: Math.max(0, e.path.length - 1)
+      });
+    }
+  }
+  for (const [id, e] of oldNodes) {
+    if (!newNodes.has(id)) {
+      removed.push({
+        id, text: String(e.n.text == null ? '' : e.n.text), parentId: e.parentId,
+        path: e.path.slice(), depth: Math.max(0, e.path.length - 1)
+      });
+    }
+  }
+  for (const [id, eNew] of newNodes) {
+    const eOld = oldNodes.get(id);
+    if (!eOld) continue;
+    const changes = snapNodeCompare(eOld, eNew);
+    if (!changes.length) continue;
+    const pText = (map, pid) => { const pe = pid && map.get(pid); return pe ? String(pe.n.text == null ? '' : pe.n.text) : ''; };
+    const parentBeforeText = pText(oldNodes, eOld.parentId), parentAfterText = pText(newNodes, eNew.parentId);
+    const pc = changes.find(c => c.field === 'parent');
+    if (pc) { pc.beforeText = parentBeforeText; pc.afterText = parentAfterText; }
+    modified.push({
+      id, textBefore: String(eOld.n.text == null ? '' : eOld.n.text), textAfter: String(eNew.n.text == null ? '' : eNew.n.text),
+      pathBefore: eOld.path.slice(), pathAfter: eNew.path.slice(),
+      parentBefore: eOld.parentId, parentAfter: eNew.parentId, parentBeforeText, parentAfterText, changes
+    });
+  }
+  const metaBefore = snapCloneValue(oldDoc.meta || {}) || {}, metaAfter = snapCloneValue(newDoc.meta || {}) || {};
+  const metaFields = [];
+  const metaKeys = Array.from(new Set(Object.keys(metaBefore).concat(Object.keys(metaAfter)))).sort();
+  for (const k of metaKeys) {
+    const ha = Object.prototype.hasOwnProperty.call(metaBefore, k), hb = Object.prototype.hasOwnProperty.call(metaAfter, k);
+    const va = ha ? metaBefore[k] : null, vb = hb ? metaAfter[k] : null;
+    if (ha !== hb || !snapValueEqual(va, vb)) metaFields.push({field: k, before: va, after: vb});
+  }
+  const layoutBefore = oldDoc.layout == null ? '' : String(oldDoc.layout);
+  const layoutAfter = newDoc.layout == null ? '' : String(newDoc.layout);
+  const layoutChanged = layoutBefore !== layoutAfter;
+  const relOld = snapRelList(oldDoc), relNew = snapRelList(newDoc);
+  const relOldMap = new Map(relOld.map(r => [r.id, r])), relNewMap = new Map(relNew.map(r => [r.id, r]));
+  const relAdded = [], relRemoved = [], relModified = [];
+  for (const r of relNew) if (!relOldMap.has(r.id)) relAdded.push(snapRelView(r, newNodes));
+  for (const r of relOld) if (!relNewMap.has(r.id)) relRemoved.push(snapRelView(r, oldNodes));
+  for (const r of relNew) {
+    const o = relOldMap.get(r.id); if (!o) continue;
+    const changes = [];
+    for (const f of ['from', 'to', 'label']) if (o[f] !== r[f]) changes.push({field: f, before: o[f], after: r[f]});
+    if (changes.length) relModified.push(Object.assign(snapRelView(r, newNodes), {before: snapRelView(o, oldNodes), changes}));
+  }
+  const metaChanged = metaFields.length > 0;
+  const relChanged = relAdded.length + relRemoved.length + relModified.length > 0;
+  const changed = !!(added.length || removed.length || modified.length || metaChanged || layoutChanged || relChanged);
+  const summary = {
+    changed, added: added.length, removed: removed.length, modified: modified.length,
+    nodesAdded: added.length, nodesRemoved: removed.length, nodesModified: modified.length,
+    meta: metaFields.length, layout: layoutChanged ? 1 : 0,
+    relationsAdded: relAdded.length, relationsRemoved: relRemoved.length, relationsModified: relModified.length
+  };
+  return {
+    id: rec.id, libraryId: rec.libraryId, name: rec.name, kind: rec.kind, source: rec.source, createdAt: rec.createdAt,
+    version: snapSummary(rec),
+    to: {title: (newDoc.meta && newDoc.meta.title) || '', stats: docStats(newDoc)},
+    changed, summary,
+    meta: {changed: metaChanged, before: metaBefore, after: metaAfter, fields: metaFields},
+    layout: {before: layoutBefore, after: layoutAfter, changed: layoutChanged},
+    relations: {changed: relChanged, added: relAdded, removed: relRemoved, modified: relModified},
+    nodes: {added, removed, modified},
+    added, removed, modified
+  };
+}
+/* ---------- P3：恢复版本（校验 → 持久化 → 加载并保留撤销/重做 → 恢复前后快照） ---------- */
+let snapRestoreBusy = false;
+async function snapRestoreVersion(id, opts = {}){
+  if (snapRestoreBusy) return null;
+  snapRestoreBusy = true;
+  try {
+    await libEnsureReady();
+    if (!libReady || !libActiveId || !doc || !id) return null;
+    const libId = libActiveId;
+    if (opts && opts.libraryId != null && String(opts.libraryId) !== libId) return null;
+    const rec = await snapQueueWrite(async () => { try { return await snapReadById(libId, String(id)); } catch { return null; } }).catch(() => null);
+    if (!rec) return null;
+    let d; try { d = normalize(rec.doc); } catch { return null; }
+    // 快照校验通过后才提交正在进行的编辑，避免无效恢复影响当前编辑状态。
+    if (editing) { try { commitEdit(); } catch { return null; } }
+    flushIns();
+    if (!libReady || libActiveId !== libId || !doc) return null;
+    if (sameCore(coreSnapshot(d), coreSnapshot(doc))) {
+      return {ok: true, changed: false, id: rec.id, libraryId: libId, name: rec.name, source: rec.source};
+    }
+    try { await libQueueWrite(() => Promise.resolve()); } catch { return null; }
+    if (!libReady || libActiveId !== libId || !doc) return null;
+    if (sameCore(coreSnapshot(d), coreSnapshot(doc))) {
+      return {ok: true, changed: false, id: rec.id, libraryId: libId, name: rec.name, source: rec.source};
+    }
+    const oldDoc = JSON.parse(serialize());
+    const prevSavedCore = savedCore;
+    const prevHistory = history.slice(), prevHIndex = hIndex;
+    const oldRec = libMakeActiveRecord();
+    const restoredDirty = !sameCore(coreSnapshot(d), prevSavedCore);
+    const now = Date.now();
+    const newRec = {
+      id: libId,
+      name: libActiveName || (doc.meta && doc.meta.title) || (d.meta && d.meta.title) || '未命名导图',
+      doc: JSON.parse(JSON.stringify(d)),
+      createdAt: libCreatedAt || now,
+      updatedAt: now,
+      dirty: restoredDirty,
+      savedCore: prevSavedCore
+    };
+    // 先持久化目标状态；失败时不改动内存文档、撤销栈和知识库记录。
+    try { await libQueueWrite(() => libWriteStored([newRec])); } catch { return null; }
+    if (!libReady || libActiveId !== libId) {
+      try { await libQueueWrite(() => libWriteStored([oldRec])); } catch {}
+      return null;
+    }
+    const beforeRec = await snapAuto('before-restore', oldDoc, libId);
+    if (!libReady || libActiveId !== libId) {
+      try { await libQueueWrite(() => libWriteStored([oldRec])); } catch {}
+      return null;
+    }
+    let applied = false;
+    try {
+      libResetUiForChange();
+      const prevSup = libSuppressPersist;
+      libSuppressPersist = true;
+      try { loadDoc(d, {keepDraft: true, _fromLibrary: true}); }
+      finally { libSuppressPersist = prevSup; }
+      const restoredSnap = JSON.stringify(doc);
+      const nextHistory = prevHistory.slice(0, Math.max(0, prevHIndex + 1));
+      if (!nextHistory.length || nextHistory[nextHistory.length - 1] !== restoredSnap) nextHistory.push(restoredSnap);
+      while (nextHistory.length > 200) nextHistory.shift();
+      history = nextHistory; hIndex = history.length - 1;
+      savedCore = prevSavedCore;
+      recomputeDirty();
+      if (dirty) saveDraft(); else clearDraft();
+      updateTitle(); refreshUI(); syncInspector(); syncNotesBtn(); syncFocusBar();
+      libRuntime.delete(libId);
+      applied = true;
+    } catch {}
+    if (!applied) {
+      try {
+        doc = normalize(oldDoc);
+        history = prevHistory.length ? prevHistory.slice() : [JSON.stringify(doc)];
+        hIndex = Math.max(0, Math.min(history.length - 1, prevHIndex));
+        savedCore = prevSavedCore;
+        recomputeDirty();
+        render(false); fit(false); syncInspector(); syncNotesBtn(); syncFocusBar(); refreshUI();
+        try { await libQueueWrite(() => libWriteStored([oldRec])); } catch {}
+      } catch {}
+      return null;
+    }
+    try { cpResetForLibrary(); } catch {}
+    let restoredCopy = null;
+    try { restoredCopy = JSON.parse(serialize()); } catch {}
+    let afterRec = null;
+    if (restoredCopy) { try { afterRec = await snapAuto('after-restore', restoredCopy, libId); } catch {} }
+    return {
+      ok: true, changed: true, id: rec.id, libraryId: libId, name: rec.name, source: rec.source,
+      beforeSnapshotId: beforeRec && beforeRec.id ? beforeRec.id : null,
+      afterSnapshotId: afterRec && afterRec.id ? afterRec.id : null,
+      dirty, undoable: hIndex > 0
+    };
+  } catch { return null; }
+  finally { snapRestoreBusy = false; }
+}
 const snapVersionsApi = {
   async list(libraryId){
     try {
@@ -2112,6 +2429,20 @@ const snapVersionsApi = {
   },
   async create(name, opts){
     return snapCreateManual(name, opts || {});
+  },
+  async diff(id, libraryId){
+    try {
+      await libEnsureReady();
+      if (!libReady || !libActiveId || !doc || !id) return null;
+      const libId = libraryId == null ? libActiveId : String(libraryId || '');
+      if (!libId || libId !== libActiveId) return null;
+      const rec = await snapQueueWrite(async () => { try { return await snapReadById(libId, String(id)); } catch { return null; } }).catch(() => null);
+      if (!rec) return null;
+      return snapDiffRecord(rec, doc);
+    } catch { return null; }
+  },
+  async restore(id, opts){
+    try { return await snapRestoreVersion(id, opts || {}); } catch { return null; }
   },
   async flush(){
     try { await snapQueueWrite(async () => {}); } catch {}
@@ -2277,6 +2608,7 @@ const stage = $('#stage'), svg = $('#svg'), scene = $('#scene'), gEdges = $('#ed
 const ghost = $('#ghost'), dropline = $('#dropline'), editor = $('#editor'), menu = $('#menu'), ins = $('#inspector');
 const fText = $('#fText'), fNote = $('#fNote'), fLink = $('#fLink'), fTags = $('#fTags'), fTime = $('#fTime'), fIcons = $('#fIcons'), fColors = $('#fColors');
 const layoutPop = $('#layoutPop');
+let verModalEl = null;
 const sInput = $('#sInput'), fileInput = $('#fileInput'), dirInput = $('#dirInput'), fSource = $('#fSource');
 const readerEl = $('#reader'), rdCrumbs = $('#rdCrumbs'), rdTitle = $('#rdTitle'), rdTags = $('#rdTags'), rdScroll = $('#rdScroll'), rdBody = $('#rdBody'), rdKids = $('#rdKids');
 const rdFocusBtn = $('#rdFocus'), rdLinkBtn = $('#rdLink'), rdPrev = $('#rdPrev'), rdNext = $('#rdNext'), rdPos = $('#rdPos');
@@ -4553,6 +4885,293 @@ $('#libNew').addEventListener('click', async () => {
 });
 $('#libImport').addEventListener('click', () => { libCloseManager(); openFile(); });
 
+/* ---------- 版本历史 / 只读对比 / 恢复 UI ---------- */
+verModalEl = $('#verModal');
+const verListEl = $('#verList'), verDetailEl = $('#verDetail'), verMetaEl = $('#verMeta');
+const verState = { opening: false, busy: false, items: [], selectedId: null, listSeq: 0, detailSeq: 0 };
+const VER_FIELD_LABELS = {
+  text: '标题', note: '正文', tags: '标签', parent: '父节点', icon: '图标', color: '颜色', side: '方向', link: '链接', time: '时间',
+  title: '标题', source: '来源', created: '创建日期', modified: '修改日期', label: '关联标签', from: '源节点', to: '目标节点'
+};
+function verClose(){
+  if (!verModalEl) return;
+  verModalEl.hidden = true;
+  verModalEl.classList.remove('ver-busy');
+  verState.busy = false;
+  verState.listSeq++;
+  verState.detailSeq++;
+  if (verDetailEl) verDetailEl.textContent = '';
+}
+function verEl(tag, cls, text){
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text != null) el.textContent = String(text);
+  return el;
+}
+function verFieldLabel(field){ return VER_FIELD_LABELS[field] || String(field || ''); }
+function verLayoutLabel(id){ try { return (LAYOUTS[id] && LAYOUTS[id].label) || String(id || '未知布局'); } catch { return String(id || '未知布局'); } }
+function verFmtVal(field, v){
+  if (v == null) return '（无）';
+  if (field === 'tags') { const arr = Array.isArray(v) ? v : []; return arr.length ? arr.join('、') : '（无标签）'; }
+  if (field === 'note' || field === 'text') { const s = String(v); return s === '' ? '（空）' : s; }
+  if (typeof v === 'string') return v === '' ? '（空）' : v;
+  if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+  try { return JSON.stringify(v); } catch { return String(v); }
+}
+function verChangeVal(change, side){
+  const v = change[side];
+  if (change.field === 'parent') {
+    const txt = change[side + 'Text'];
+    if (v == null) return '（根节点）';
+    return txt ? String(txt) + ' (' + String(v) + ')' : String(v);
+  }
+  return verFmtVal(change.field, v);
+}
+function verFieldRow(label, before, after){
+  const row = verEl('div', 'ver-field');
+  row.append(verEl('span', 'ver-field-label', label));
+  const val = verEl('span', 'ver-field-val');
+  val.append(verEl('span', 'ver-before', before), verEl('span', 'ver-arrow', '→'), verEl('span', 'ver-after', after));
+  row.append(val);
+  return row;
+}
+function verNodeCard(entry, kind){
+  const card = verEl('div', 'ver-change');
+  const head = verEl('div', 'ver-change-head');
+  const text = kind === 'modified' ? (entry.textAfter || entry.textBefore || '（空标题）') : (entry.text || '（空标题）');
+  head.append(verEl('span', 'ver-node-title', verFmtVal('text', text)));
+  if (entry.id) head.append(verEl('span', 'ver-node-id', '#' + entry.id));
+  card.append(head);
+  const path = kind === 'modified' ? (entry.pathAfter && entry.pathAfter.length ? entry.pathAfter : entry.pathBefore) : entry.path;
+  if (Array.isArray(path) && path.length) card.append(verEl('div', 'ver-path', '路径：' + path.join(' › ')));
+  if (kind === 'modified') {
+    for (const c of entry.changes) card.append(verFieldRow(verFieldLabel(c.field), verChangeVal(c, 'before'), verChangeVal(c, 'after')));
+  }
+  return card;
+}
+function verRelNodeVal(rel, field){
+  const id = field === 'from' ? rel.from : rel.to;
+  const txt = field === 'from' ? rel.fromText : rel.toText;
+  return txt ? String(txt) + ' (' + String(id) + ')' : String(id || '（无）');
+}
+function verRelCard(rel, kind){
+  const card = verEl('div', 'ver-change');
+  const head = verEl('div', 'ver-change-head');
+  const prefix = kind === 'added' ? '新增关联线' : kind === 'removed' ? '删除关联线' : '修改关联线';
+  head.append(verEl('span', 'ver-node-title', prefix));
+  if (rel.id) head.append(verEl('span', 'ver-node-id', '#' + rel.id));
+  card.append(head);
+  if (kind === 'modified') {
+    for (const c of (rel.changes || [])) {
+      let before = '', after = '';
+      if (c.field === 'label') { before = verFmtVal('label', c.before); after = verFmtVal('label', c.after); }
+      else if (c.field === 'from' || c.field === 'to') { before = verRelNodeVal(rel.before || {}, c.field); after = verRelNodeVal(rel, c.field); }
+      else { before = verFmtVal(c.field, c.before); after = verFmtVal(c.field, c.after); }
+      card.append(verFieldRow(verFieldLabel(c.field), before, after));
+    }
+  } else {
+    const route = (rel.fromText || rel.from || '（未知）') + ' → ' + (rel.toText || rel.to || '（未知）');
+    card.append(verEl('div', 'ver-path', route + (rel.label ? ' · 标签：' + rel.label : '')));
+  }
+  return card;
+}
+function verNodeSection(title, items, kind){
+  const sec = verEl('section', 'ver-section');
+  const h = verEl('h4');
+  h.append(document.createTextNode(title), verEl('span', 'ver-sec-count', String(items.length)));
+  sec.append(h);
+  const wrap = verEl('div', 'ver-changes');
+  const cap = 120;
+  for (const it of items.slice(0, cap)) wrap.append(verNodeCard(it, kind));
+  if (items.length > cap) wrap.append(verEl('div', 'ver-more', '仅显示前 ' + cap + ' 项，另有 ' + (items.length - cap) + ' 项未展开'));
+  sec.append(wrap);
+  return sec;
+}
+function verRenderDetail(diff){
+  verDetailEl.textContent = '';
+  if (!diff) {
+    verDetailEl.append(verEl('div', 'ver-empty', '无法读取该版本，或对比暂时失败。\n请关闭后重试；当前文档未被修改。'));
+    return;
+  }
+  const top = verEl('div', 'ver-detail-top');
+  const info = verEl('div', 'ver-detail-info');
+  info.append(verEl('h4', 'ver-detail-title', diff.name || '未命名版本'));
+  const srcLabel = SNAP_SOURCE_LABELS[diff.source] || (diff.kind === 'manual' ? '手动版本' : ('自动快照（' + (diff.source || 'auto') + '）'));
+  const st = diff.version && diff.version.stats ? diff.version.stats : {nodes: 0, noteChars: 0};
+  info.append(verEl('p', 'ver-detail-sub', srcLabel + ' · ' + (libFmtTime(diff.createdAt) || '未知时间') + ' · ' + (Number(st.nodes) || 0) + ' 节点 · 备注 ' + (Number(st.noteChars) || 0) + ' 字符'));
+  top.append(info);
+  const restoreBtn = verEl('button', 'ver-restore', diff.changed ? '恢复此版本…' : '与当前一致');
+  restoreBtn.type = 'button';
+  restoreBtn.id = 'verRestore';
+  restoreBtn.disabled = !diff.changed || verState.busy;
+  restoreBtn.addEventListener('click', () => verRequestRestore(diff));
+  top.append(restoreBtn);
+  verDetailEl.append(top);
+  verDetailEl.append(verEl('span', 'ver-readonly', '只读对比 · 此版本 → 当前文档'));
+  const sum = verEl('div', 'ver-summary');
+  if (!diff.changed) sum.append(verEl('span', 'ver-chip same', '与当前文档完全一致'));
+  else {
+    if (diff.summary.nodesAdded) sum.append(verEl('span', 'ver-chip add', '+' + diff.summary.nodesAdded + ' 节点'));
+    if (diff.summary.nodesRemoved) sum.append(verEl('span', 'ver-chip del', '-' + diff.summary.nodesRemoved + ' 节点'));
+    if (diff.summary.nodesModified) sum.append(verEl('span', 'ver-chip mod', '~' + diff.summary.nodesModified + ' 节点'));
+    if (diff.summary.meta) sum.append(verEl('span', 'ver-chip', '文档信息 ' + diff.summary.meta + ' 项'));
+    if (diff.summary.layout) sum.append(verEl('span', 'ver-chip', '布局：' + verLayoutLabel(diff.layout.before) + ' → ' + verLayoutLabel(diff.layout.after)));
+    if (diff.summary.relationsAdded || diff.summary.relationsRemoved || diff.summary.relationsModified) {
+      const parts = [];
+      if (diff.summary.relationsAdded) parts.push('+' + diff.summary.relationsAdded);
+      if (diff.summary.relationsRemoved) parts.push('-' + diff.summary.relationsRemoved);
+      if (diff.summary.relationsModified) parts.push('~' + diff.summary.relationsModified);
+      sum.append(verEl('span', 'ver-chip', '关联线 ' + parts.join(' ')));
+    }
+  }
+  verDetailEl.append(sum);
+  if (diff.layout.changed || diff.meta.fields.length) {
+    const sec = verEl('section', 'ver-section');
+    const h = verEl('h4');
+    h.append(document.createTextNode('文档信息'));
+    if (diff.meta.fields.length) h.append(verEl('span', 'ver-sec-count', String(diff.meta.fields.length)));
+    sec.append(h);
+    if (diff.layout.changed) sec.append(verFieldRow('布局', verLayoutLabel(diff.layout.before), verLayoutLabel(diff.layout.after)));
+    for (const c of diff.meta.fields) sec.append(verFieldRow(verFieldLabel(c.field), verFmtVal(c.field, c.before), verFmtVal(c.field, c.after)));
+    verDetailEl.append(sec);
+  }
+  if (diff.nodes.added.length) verDetailEl.append(verNodeSection('新增节点', diff.nodes.added, 'added'));
+  if (diff.nodes.removed.length) verDetailEl.append(verNodeSection('删除节点', diff.nodes.removed, 'removed'));
+  if (diff.nodes.modified.length) verDetailEl.append(verNodeSection('修改节点', diff.nodes.modified, 'modified'));
+  if (diff.relations.changed) {
+    const total = diff.relations.added.length + diff.relations.removed.length + diff.relations.modified.length;
+    const sec = verEl('section', 'ver-section');
+    const h = verEl('h4');
+    h.append(document.createTextNode('关联线变化'), verEl('span', 'ver-sec-count', String(total)));
+    sec.append(h);
+    const wrap = verEl('div', 'ver-changes');
+    for (const r of diff.relations.added) wrap.append(verRelCard(r, 'added'));
+    for (const r of diff.relations.removed) wrap.append(verRelCard(r, 'removed'));
+    for (const r of diff.relations.modified) wrap.append(verRelCard(r, 'modified'));
+    sec.append(wrap);
+    verDetailEl.append(sec);
+  }
+}
+function verRenderListBody(){
+  verListEl.textContent = '';
+  if (!verState.items.length) {
+    verListEl.append(verEl('div', 'ver-empty', '暂无版本快照'));
+    return;
+  }
+  for (const it of verState.items) {
+    const btn = verEl('button', 'ver-item' + (it.id === verState.selectedId ? ' active' : ''));
+    btn.type = 'button'; btn.dataset.verId = it.id;
+    btn.setAttribute('role', 'option');
+    btn.setAttribute('aria-selected', it.id === verState.selectedId ? 'true' : 'false');
+    btn.append(verEl('span', 'ver-item-name', it.name || '未命名版本'));
+    const meta = verEl('span', 'ver-item-meta');
+    meta.append(verEl('span', 'ver-kind' + (it.kind === 'manual' ? ' manual' : ''), it.kind === 'manual' ? '手动' : '自动'));
+    meta.append(verEl('span', 'ver-time', libFmtTime(it.createdAt) || '未知时间'));
+    meta.append(verEl('span', null, (Number(it.stats && it.stats.nodes) || 0) + ' 节点'));
+    btn.append(meta);
+    btn.addEventListener('click', () => {
+      if (verState.busy || verState.selectedId === it.id) return;
+      verState.selectedId = it.id;
+      verRenderListBody();
+      verLoadSelectedDiff();
+    });
+    verListEl.append(btn);
+  }
+}
+async function verLoadSelectedDiff(){
+  const id = verState.selectedId;
+  const seq = ++verState.detailSeq;
+  if (!id) return;
+  verDetailEl.textContent = '';
+  verDetailEl.append(verEl('div', 'ver-loading', '正在计算与当前文档的差异…'));
+  let d = null;
+  try { d = await MindCanvas.versions.diff(id); } catch { d = null; }
+  if (seq !== verState.detailSeq || !verModalEl || verModalEl.hidden || verState.selectedId !== id) return;
+  verRenderDetail(d);
+}
+async function verRefreshList(preferId){
+  if (!verModalEl || verModalEl.hidden) return;
+  const seq = ++verState.listSeq;
+  verMetaEl.textContent = '正在读取版本历史…';
+  let items = [];
+  try { items = await MindCanvas.versions.list(); } catch { items = []; }
+  if (seq !== verState.listSeq || !verModalEl || verModalEl.hidden) return;
+  verState.items = Array.isArray(items) ? items : [];
+  const libName = libActiveName || (doc && doc.meta && doc.meta.title) || '未命名导图';
+  const manualCount = verState.items.filter(x => x && x.kind === 'manual').length;
+  const autoCount = verState.items.length - manualCount;
+  verMetaEl.textContent = '知识库「' + shortText(libName, 26) + '」· 共 ' + verState.items.length + ' 个版本' + (verState.items.length ? '（手动 ' + manualCount + ' · 自动 ' + autoCount + '）' : '');
+  if (preferId && verState.items.some(x => x.id === preferId)) verState.selectedId = preferId;
+  if (!verState.selectedId || !verState.items.some(x => x.id === verState.selectedId)) verState.selectedId = verState.items.length ? verState.items[0].id : null;
+  verRenderListBody();
+  if (!verState.items.length) {
+    verState.detailSeq++;
+    verDetailEl.textContent = '';
+    verDetailEl.append(verEl('div', 'ver-empty', '暂无版本快照。\n点击下方「创建版本快照」手动保存一个版本；重要编辑、导入、保存或 Copilot 写入前后也会自动生成快照。'));
+    return;
+  }
+  await verLoadSelectedDiff();
+}
+async function openVersionHistory(){
+  if (verState.opening) return;
+  verState.opening = true;
+  try {
+    await libEnsureReady();
+    if (editing) commitEdit();
+    flushIns();
+    // 仅等待已排队的持久化写入完成；打开/浏览版本历史本身不得写入知识库或快照。
+    try { await libQueueWrite(() => Promise.resolve()); } catch {}
+    if (!verModalEl) return;
+    verModalEl.classList.remove('ver-busy');
+    verState.busy = false;
+    verState.selectedId = null;
+    verModalEl.hidden = false;
+    verMetaEl.textContent = '正在读取版本历史…';
+    verDetailEl.textContent = '';
+    await verRefreshList();
+    try { $('#verClose').focus(); } catch {}
+  } catch { toast('打开版本历史失败', true); }
+  finally { verState.opening = false; }
+}
+function verRequestRestore(diff){
+  if (!diff || !diff.changed || verState.busy) return;
+  const name = diff.name || '未命名版本';
+  const id = diff.id;
+  openModal('恢复版本「' + shortText(name, 28) + '」？当前文档将被替换为此版本内容；恢复前会自动创建快照，恢复后可用撤销还原。', false, async () => {
+    if (verState.busy) return;
+    verState.busy = true;
+    if (verModalEl) verModalEl.classList.add('ver-busy');
+    let res = null;
+    try { res = await MindCanvas.versions.restore(id); } catch { res = null; }
+    verState.busy = false;
+    if (verModalEl) verModalEl.classList.remove('ver-busy');
+    if (!res) {
+      toast('恢复失败，当前知识库未修改', true);
+      if (verModalEl && !verModalEl.hidden) { try { await verRefreshList(verState.selectedId); } catch {} }
+      return;
+    }
+    if (!res.changed) {
+      toast('当前文档与该版本一致，无需恢复');
+      if (verModalEl && !verModalEl.hidden) { try { await verRefreshList(verState.selectedId); } catch {} }
+      return;
+    }
+    verClose();
+    toast('已恢复版本：' + shortText(res.name || name, 26) + '（可撤销）');
+  });
+}
+function verCreateFromModal(){
+  createManualVersionDialog(rec => {
+    if (!rec || !verModalEl || verModalEl.hidden) return;
+    verRefreshList(rec.id).catch(() => {});
+  });
+}
+if (verModalEl) {
+  $('#verClose').addEventListener('click', verClose);
+  $('#verCloseBtn').addEventListener('click', verClose);
+  $('#verCreate').addEventListener('click', verCreateFromModal);
+  verModalEl.addEventListener('click', e => { if (e.target === verModalEl) verClose(); });
+}
+
 function renameDoc(){
   openModal('重命名导图', true, val => {
     const name = val.trim();
@@ -4567,7 +5186,7 @@ function withDiscardCheck(run){
   if (!dirty) return run();
   openModal('当前导图有未保存的修改，确定放弃吗？', false, run);
 }
-function createManualVersionDialog(){
+function createManualVersionDialog(onDone){
   if (editing) commitEdit();
   flushIns();
   const title = (doc && doc.meta && doc.meta.title) || '未命名导图';
@@ -4577,13 +5196,16 @@ function createManualVersionDialog(){
     const name = String(val == null ? '' : val).trim();
     if (!name) { toast('版本名称不能为空', true); return; }
     const rec = await snapCreateManual(name, {source: 'manual'});
-    if (rec) toast('已创建版本：' + shortText(rec.name, 28));
-    else toast('创建版本失败，当前编辑不受影响', true);
+    if (rec) {
+      toast('已创建版本：' + shortText(rec.name, 28));
+      if (typeof onDone === 'function') { try { onDone(rec); } catch {} }
+    } else toast('创建版本失败，当前编辑不受影响', true);
   }, defName);
 }
 const fileMenu = () => [
   {label: '知识库管理…', run: openLibManager},
-  {label: '创建版本快照…', run: createManualVersionDialog}, '-',
+  {label: '版本历史…', run: openVersionHistory},
+  {label: '创建版本快照…', run: () => createManualVersionDialog()}, '-',
   {label: '新建知识库', run: () => newBlankLibrary()},
   {label: '打开文件…', key: MOD + 'O', run: openFile},
   {label: '打开文件夹（多 JSON）…', run: openFolder},
@@ -8858,6 +9480,8 @@ function openMoreMenu(e){
     {label: '撤销', key: MOD + 'Z', disabled: hIndex <= 0, run: undo},
     {label: '重做', key: MOD + 'Y', disabled: hIndex >= history.length - 1, run: redo}, '-',
     {label: '知识库管理…', run: openLibManager},
+    {label: '版本历史…', run: openVersionHistory},
+    {label: '创建版本快照…', run: () => createManualVersionDialog()},
     {label: '切换布局…', run: () => openLayoutPicker($('[data-act="more"]'))},
     {label: '展开全部', run: () => setAll(false)},
     {label: '折叠全部', run: () => setAll(true)},
@@ -8887,6 +9511,7 @@ function handleEscape(){
   if (!$('#moveModal').hidden) { closeMoveModal(); return true; }
   if (!jsonImportModalEl.hidden) { closeJsonImportChoice(true); return true; }
   if (!libModalEl.hidden) { libCloseManager(); return true; }
+  if (verModalEl && !verModalEl.hidden) { verClose(); return true; }
   if (!$('#help').hidden) { $('#help').hidden = true; return true; }
   if (!ins.hidden) { closeInspector(); return true; }
   if (!menu.hidden) { hideMenu(); return true; }
@@ -8943,7 +9568,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (k === 'Escape') { if (handleEscape()) e.preventDefault(); return; }
-  if (!$('#importModal').hidden || !$('#modal').hidden || !$('#moveModal').hidden || !jsonImportModalEl.hidden || !libModalEl.hidden) return;
+  if (!$('#importModal').hidden || !$('#modal').hidden || !$('#moveModal').hidden || !jsonImportModalEl.hidden || !libModalEl.hidden || (verModalEl && !verModalEl.hidden)) return;
   if (isTyping() || e.isComposing) return;
   if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); if (selRel) removeRel(); else if (multiSel.size > 1) batchDeleteConfirm(); else if (sel) removeNode(); return; }
   if (!sel) { if (k.startsWith('Arrow')) { e.preventDefault(); const rid = layoutRoot().n.id; select(rid); reveal(rid); } return; }
